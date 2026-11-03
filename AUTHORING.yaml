@@ -34,6 +34,14 @@ sections:
     title: "DNS Metrics And Alert Rules"
     lab: "Alert On DNS Failures With A Prometheus Rule"
     parts: 2
+  - id: module-03
+    title: "Proxy, Conntrack And Saturation Metrics"
+    lab: "Record The Saturation Signals Of A Node"
+    parts: 4
+  - id: module-04
+    title: "Golden Signals, SLO Alerts And Alertmanager"
+    lab: "Add A Severity Label And A Duration To A Latency Alert"
+    parts: 4
 - id: section-020
   title: "Troubleshooting End to End Network Performance with Tracing"
   curriculum_item: "Troubleshooting End to End Network Performance with Tracing"
@@ -48,6 +56,14 @@ sections:
     title: "Finding Slow Hops And Sampling Traces"
     lab: "Find The Slowest Request In Jaeger"
     parts: 2
+  - id: module-03
+    title: "OpenTelemetry Collector Pipelines"
+    lab: "Add A Batch Processor To The Jaeger Pipeline"
+    parts: 4
+  - id: module-04
+    title: "Context Propagation Through Applications And Proxies"
+    lab: "Follow A Trace Context Through Two Proxies"
+    parts: 4
 - id: section-030
   title: "Auditing Traffic with Logs"
   curriculum_item: "Auditing Traffic with Logs"
@@ -62,3 +78,11 @@ sections:
     title: "Auditing HTTP Traffic With Envoy Access Logs"
     lab: "Add The Client Address To Gateway Access Logs"
     parts: 2
+  - id: module-03
+    title: "Collecting Logs From Nodes And Pods"
+    lab: "Find And Count The Denied Requests In The Proxy Log"
+    parts: 4
+  - id: module-04
+    title: "Analysing Logs And Correlating With Traces"
+    lab: "Trace One Denied Request Through The Proxy Log"
+    parts: 4

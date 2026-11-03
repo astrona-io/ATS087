@@ -120,6 +120,92 @@ modules:
     title: Summary
     path: sections/section-010/module-02/course-03-summary.md
   - type: reading
+    title: Proxy, Conntrack And Saturation Metrics
+    path: sections/section-010/module-03/course.md
+  - type: reading
+    title: The USE Method For A Network Interface
+    path: sections/section-010/module-03/course-01-the-use-method-for-a-network-interface.md
+  - type: reading
+    title: TCP Retransmissions And Segment Counters
+    path: sections/section-010/module-03/course-02-tcp-retransmissions-and-segment-counters.md
+  - type: reading
+    title: The Conntrack Table
+    path: sections/section-010/module-03/course-03-the-conntrack-table.md
+  - type: reading
+    title: Metrics Of kube-proxy
+    path: sections/section-010/module-03/course-04-metrics-of-kube-proxy.md
+  - type: reading
+    title: Record The Saturation Signals Of A Node - Task
+    path: sections/section-010/module-03/labs/lab-01/question.md
+  - type: lab
+    title: Record The Saturation Signals Of A Node
+    path: sections/section-010/module-03/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - The report names the metric for the conntrack table size
+    - The saved query is a retransmission ratio that Prometheus accepts
+    - The report holds the live number of targets that are up
+    tags:
+    - ckne
+    - observability
+    - prometheus
+    - node-exporter
+    - conntrack
+    resources:
+    - name: Prometheus querying
+      url: https://prometheus.io/docs/prometheus/latest/querying/basics/
+    - name: node-exporter
+      url: https://github.com/prometheus/node_exporter
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-03/course-05-summary.md
+  - type: reading
+    title: Golden Signals, SLO Alerts And Alertmanager
+    path: sections/section-010/module-04/course.md
+  - type: reading
+    title: The Four Golden Signals
+    path: sections/section-010/module-04/course-01-the-four-golden-signals.md
+  - type: reading
+    title: Alert Rules With Labels And Durations
+    path: sections/section-010/module-04/course-02-alert-rules-with-labels-and-durations.md
+  - type: reading
+    title: Service Level Objectives And Burn Rates
+    path: sections/section-010/module-04/course-03-service-level-objectives-and-burn-rates.md
+  - type: reading
+    title: Routing Alerts With Alertmanager
+    path: sections/section-010/module-04/course-04-routing-alerts-with-alertmanager.md
+  - type: reading
+    title: Add A Severity Label And A Duration To A Latency Alert - Task
+    path: sections/section-010/module-04/labs/lab-01/question.md
+  - type: lab
+    title: Add A Severity Label And A Duration To A Latency Alert
+    path: sections/section-010/module-04/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - Prometheus has loaded the alert rule DnsSlowAnswers and the rule is healthy
+    - The alert has the label severity page and waits 120 seconds
+    - The expression uses histogram_quantile on the CoreDNS duration buckets
+    tags:
+    - ckne
+    - observability
+    - prometheus
+    - alerting
+    - slo
+    resources:
+    - name: Prometheus alerting rules
+      url: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
+    - name: Alertmanager configuration
+      url: https://prometheus.io/docs/alerting/latest/configuration/
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-04/course-05-summary.md
+  - type: reading
     title: Network Health Metrics Capstone - Task
     path: sections/section-010/capstone/labs/lab-01/question.md
   - type: lab
@@ -242,6 +328,92 @@ modules:
     title: Summary
     path: sections/section-020/module-02/course-03-summary.md
   - type: reading
+    title: OpenTelemetry Collector Pipelines
+    path: sections/section-020/module-03/course.md
+  - type: reading
+    title: The Collector And OTLP
+    path: sections/section-020/module-03/course-01-the-collector-and-otlp.md
+  - type: reading
+    title: The Structure Of A Collector Configuration
+    path: sections/section-020/module-03/course-02-the-structure-of-a-collector-configuration.md
+  - type: reading
+    title: 'Processors: Batch, Memory Limiter And Attributes'
+    path: sections/section-020/module-03/course-03-processors-batch-memory-limiter-and-attributes.md
+  - type: reading
+    title: Sampling In The Collector
+    path: sections/section-020/module-03/course-04-sampling-in-the-collector.md
+  - type: reading
+    title: Add A Batch Processor To The Jaeger Pipeline - Task
+    path: sections/section-020/module-03/labs/lab-01/question.md
+  - type: lab
+    title: Add A Batch Processor To The Jaeger Pipeline
+    path: sections/section-020/module-03/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - The Jaeger configuration defines a batch processor with a batch size of 512
+    - The traces pipeline lists the batch processor
+    - Jaeger runs again with the new configuration and lists the service edge
+    tags:
+    - ckne
+    - observability
+    - jaeger
+    - opentelemetry
+    - collector
+    resources:
+    - name: OpenTelemetry Collector configuration
+      url: https://opentelemetry.io/docs/collector/configuration/
+    - name: Jaeger documentation
+      url: https://www.jaegertracing.io/docs/latest/
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-03/course-05-summary.md
+  - type: reading
+    title: Context Propagation Through Applications And Proxies
+    path: sections/section-020/module-04/course.md
+  - type: reading
+    title: The Headers That Carry Context
+    path: sections/section-020/module-04/course-01-the-headers-that-carry-context.md
+  - type: reading
+    title: What The Application Must Forward
+    path: sections/section-020/module-04/course-02-what-the-application-must-forward.md
+  - type: reading
+    title: Other Formats And The Proxy Configuration
+    path: sections/section-020/module-04/course-03-other-formats-and-the-proxy-configuration.md
+  - type: reading
+    title: Debugging A Broken Trace
+    path: sections/section-020/module-04/course-04-debugging-a-broken-trace.md
+  - type: reading
+    title: Follow A Trace Context Through Two Proxies - Task
+    path: sections/section-020/module-04/labs/lab-01/question.md
+  - type: lab
+    title: Follow A Trace Context Through Two Proxies
+    path: sections/section-020/module-04/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - Jaeger holds the trace with at least two services
+    - The report holds the parent span ID that the client sent, and a span refers to it
+    - The report holds the trace ID and the sampled flags that the request carried
+    tags:
+    - ckne
+    - observability
+    - tracing
+    - traceparent
+    - envoy
+    resources:
+    - name: W3C Trace Context
+      url: https://www.w3.org/TR/trace-context/
+    - name: Jaeger documentation
+      url: https://www.jaegertracing.io/docs/latest/
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-04/course-05-summary.md
+  - type: reading
     title: Restore Missing Traces At The Gateway - Task
     path: sections/section-020/capstone/labs/lab-01/question.md
   - type: lab
@@ -363,6 +535,92 @@ modules:
   - type: reading
     title: Summary
     path: sections/section-030/module-02/course-03-summary.md
+  - type: reading
+    title: Collecting Logs From Nodes And Pods
+    path: sections/section-030/module-03/course.md
+  - type: reading
+    title: Where Container Logs Live
+    path: sections/section-030/module-03/course-01-where-container-logs-live.md
+  - type: reading
+    title: Log Rotation And Log Loss
+    path: sections/section-030/module-03/course-02-log-rotation-and-log-loss.md
+  - type: reading
+    title: Collectors On The Node
+    path: sections/section-030/module-03/course-03-collectors-on-the-node.md
+  - type: reading
+    title: The Kubernetes API Server Audit Log
+    path: sections/section-030/module-03/course-04-the-kubernetes-api-server-audit-log.md
+  - type: reading
+    title: Find And Count The Denied Requests In The Proxy Log - Task
+    path: sections/section-030/module-03/labs/lab-01/question.md
+  - type: lab
+    title: Find And Count The Denied Requests In The Proxy Log
+    path: sections/section-030/module-03/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - The report names the directory of the pod logs on the node
+    - The report holds the UID of the running edge pod
+    - The report holds a count of 403 lines that the edge log supports
+    tags:
+    - ckne
+    - observability
+    - logs
+    - kubelet
+    - envoy
+    resources:
+    - name: Kubernetes logging architecture
+      url: https://kubernetes.io/docs/concepts/cluster-administration/logging/
+    - name: Auditing
+      url: https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-03/course-05-summary.md
+  - type: reading
+    title: Analysing Logs And Correlating With Traces
+    path: sections/section-030/module-04/course.md
+  - type: reading
+    title: The Fields Of An Access Log Line
+    path: sections/section-030/module-04/course-01-the-fields-of-an-access-log-line.md
+  - type: reading
+    title: Counting And Grouping Log Lines
+    path: sections/section-030/module-04/course-02-counting-and-grouping-log-lines.md
+  - type: reading
+    title: Request IDs And Trace IDs
+    path: sections/section-030/module-04/course-03-request-ids-and-trace-ids.md
+  - type: reading
+    title: Retention, Privacy And The Audit Report
+    path: sections/section-030/module-04/course-04-retention-privacy-and-the-audit-report.md
+  - type: reading
+    title: Trace One Denied Request Through The Proxy Log - Task
+    path: sections/section-030/module-04/labs/lab-01/question.md
+  - type: lab
+    title: Trace One Denied Request Through The Proxy Log
+    path: sections/section-030/module-04/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - The edge log holds a line with the identifier audit-ats087-0001
+    - The report holds the response code that the log shows for the request
+    - The report holds the path that the log shows for the request
+    tags:
+    - ckne
+    - observability
+    - logs
+    - audit
+    - envoy
+    resources:
+    - name: Envoy access logging
+      url: https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage
+    - name: Kubernetes logging architecture
+      url: https://kubernetes.io/docs/concepts/cluster-administration/logging/
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-04/course-05-summary.md
   - type: reading
     title: Traffic Audit Capstone - Task
     path: sections/section-030/capstone/labs/lab-01/question.md

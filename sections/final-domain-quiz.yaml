@@ -356,3 +356,347 @@ questions:
     correct_option: a
     explanation: "Correct. Envoy reads its configuration at start in this setup."
 
+  - id: ats087-final-010-01
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Apply the USE method"
+    source_readings:
+      - sections/section-010/module-03/course-01-the-use-method-for-a-network-interface.md
+    prompt: "What do the three letters of the USE method stand for?"
+    options:
+      - id: a
+        text: "Usage, speed and entries"
+        explanation: "Not correct."
+      - id: b
+        text: "Utilization, saturation and errors"
+        explanation: "Correct. The USE method checks utilization, saturation and errors for each resource."
+      - id: c
+        text: "Uptime, status and events"
+        explanation: "Not correct."
+      - id: d
+        text: "Utilization, scrape and exporters"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. The USE method checks utilization, saturation and errors for each resource."
+
+  - id: ats087-final-010-02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compute the retransmission ratio"
+    source_readings:
+      - sections/section-010/module-03/course-02-tcp-retransmissions-and-segment-counters.md
+    prompt: "How do you compute the TCP retransmission ratio?"
+    options:
+      - id: a
+        text: "node_netstat_Tcp_CurrEstab divided by node_netstat_Tcp_OutSegs"
+        explanation: "Not correct."
+      - id: b
+        text: "node_network_receive_drop_total divided by node_network_receive_packets_total"
+        explanation: "Not correct."
+      - id: c
+        text: "rate of node_netstat_Tcp_RetransSegs divided by rate of node_netstat_Tcp_OutSegs"
+        explanation: "Correct. The ratio compares the segments sent again with all segments sent, both as rates over the same range."
+      - id: d
+        text: "node_nf_conntrack_entries divided by node_nf_conntrack_entries_limit"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. The ratio compares the segments sent again with all segments sent, both as rates over the same range."
+
+  - id: ats087-final-010-03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the conntrack metrics"
+    source_readings:
+      - sections/section-010/module-03/course-03-the-conntrack-table.md
+    prompt: "Which metric holds the size of the conntrack table?"
+    options:
+      - id: a
+        text: "node_nf_conntrack_entries"
+        explanation: "Not correct."
+      - id: b
+        text: "node_netstat_Tcp_CurrEstab"
+        explanation: "Not correct."
+      - id: c
+        text: "node_network_speed_bytes"
+        explanation: "Not correct."
+      - id: d
+        text: "node_nf_conntrack_entries_limit"
+        explanation: "Correct. The limit metric is the size. The entries metric is the current use."
+    correct_option: d
+    explanation: "Correct. The limit metric is the size. The entries metric is the current use."
+
+  - id: ats087-final-010-04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the golden signals"
+    source_readings:
+      - sections/section-010/module-04/course-01-the-four-golden-signals.md
+    prompt: "Which list holds the four golden signals?"
+    options:
+      - id: a
+        text: "Latency, traffic, errors and saturation"
+        explanation: "Correct. The four golden signals are latency, traffic, errors and saturation."
+      - id: b
+        text: "Rate, errors, duration and utilization"
+        explanation: "Not correct."
+      - id: c
+        text: "Requests, responses, retries and timeouts"
+        explanation: "Not correct."
+      - id: d
+        text: "Latency, throughput, uptime and cost"
+        explanation: "Not correct."
+    correct_option: a
+    explanation: "Correct. The four golden signals are latency, traffic, errors and saturation."
+
+  - id: ats087-final-010-05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the burn rate"
+    source_readings:
+      - sections/section-010/module-04/course-03-service-level-objectives-and-burn-rates.md
+    prompt: "What does a burn rate of 1 mean?"
+    options:
+      - id: a
+        text: "The service has no errors"
+        explanation: "Not correct."
+      - id: b
+        text: "The error budget is used exactly over the whole SLO period"
+        explanation: "Correct. A burn rate of 1 uses the whole budget at the end of the period. Higher values use it faster."
+      - id: c
+        text: "The budget is used in one hour"
+        explanation: "Not correct."
+      - id: d
+        text: "The alert fires at once"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. A burn rate of 1 uses the whole budget at the end of the period. Higher values use it faster."
+
+  - id: ats087-final-020-01
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the OTLP ports"
+    source_readings:
+      - sections/section-020/module-03/course-01-the-collector-and-otlp.md
+    prompt: "Which ports does OTLP use by default?"
+    options:
+      - id: a
+        text: "4317 for HTTP and 4318 for gRPC"
+        explanation: "Not correct."
+      - id: b
+        text: "16686 for gRPC and 14250 for HTTP"
+        explanation: "Not correct."
+      - id: c
+        text: "4317 for gRPC and 4318 for HTTP"
+        explanation: "Correct. OTLP uses 4317 for gRPC and 4318 for HTTP."
+      - id: d
+        text: "9090 for gRPC and 9093 for HTTP"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. OTLP uses 4317 for gRPC and 4318 for HTTP."
+
+  - id: ats087-final-020-02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Pipeline flow"
+    source_readings:
+      - sections/section-020/module-03/course-02-the-structure-of-a-collector-configuration.md
+    prompt: "In which order does data flow through a pipeline?"
+    options:
+      - id: a
+        text: "Exporters, then processors, then receivers"
+        explanation: "Not correct."
+      - id: b
+        text: "Processors, then receivers, then exporters"
+        explanation: "Not correct."
+      - id: c
+        text: "All components in parallel"
+        explanation: "Not correct."
+      - id: d
+        text: "Receivers, then processors in the listed order, then exporters"
+        explanation: "Correct. Data enters at the receivers and leaves at the exporters."
+    correct_option: d
+    explanation: "Correct. Data enters at the receivers and leaves at the exporters."
+
+  - id: ats087-final-020-03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Purpose of batch"
+    source_readings:
+      - sections/section-020/module-03/course-03-processors-batch-memory-limiter-and-attributes.md
+    prompt: "What does the batch processor do?"
+    options:
+      - id: a
+        text: "It groups spans and sends them in larger sets"
+        explanation: "Correct. Batching lowers the cost of sending. send_batch_size and timeout control it."
+      - id: b
+        text: "It drops spans of slow requests"
+        explanation: "Not correct."
+      - id: c
+        text: "It adds the trace ID to each span"
+        explanation: "Not correct."
+      - id: d
+        text: "It encrypts spans"
+        explanation: "Not correct."
+    correct_option: a
+    explanation: "Correct. Batching lowers the cost of sending. send_batch_size and timeout control it."
+
+  - id: ats087-final-020-04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read traceparent"
+    source_readings:
+      - sections/section-020/module-04/course-01-the-headers-that-carry-context.md
+    prompt: "What is the last field of a traceparent header?"
+    options:
+      - id: a
+        text: "The span ID"
+        explanation: "Not correct."
+      - id: b
+        text: "The flags, where the last bit is the sampled flag"
+        explanation: "Correct. The fields are version, trace ID, parent span ID and flags."
+      - id: c
+        text: "The trace ID"
+        explanation: "Not correct."
+      - id: d
+        text: "The version"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. The fields are version, trace ID, parent span ID and flags."
+
+  - id: ats087-final-020-05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "B3"
+    source_readings:
+      - sections/section-020/module-04/course-03-other-formats-and-the-proxy-configuration.md
+    prompt: "Which header is the single-header form of B3?"
+    options:
+      - id: a
+        text: "x-b3"
+        explanation: "Not correct."
+      - id: b
+        text: "traceparent"
+        explanation: "Not correct."
+      - id: c
+        text: "b3"
+        explanation: "Correct. The single-header form is b3. The multi-header form uses X-B3-TraceId and others."
+      - id: d
+        text: "baggage"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. The single-header form is b3. The multi-header form uses X-B3-TraceId and others."
+
+  - id: ats087-final-030-01
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Log path"
+    source_readings:
+      - sections/section-030/module-03/course-01-where-container-logs-live.md
+    prompt: "Under which directory does the kubelet keep the log files of pods?"
+    options:
+      - id: a
+        text: "/etc/kubernetes/logs"
+        explanation: "Not correct."
+      - id: b
+        text: "/var/lib/kubelet/logs"
+        explanation: "Not correct."
+      - id: c
+        text: "/opt/containers"
+        explanation: "Not correct."
+      - id: d
+        text: "/var/log/pods"
+        explanation: "Correct. The path is /var/log/pods/<namespace>_<pod>_<uid>/<container>/<n>.log."
+    correct_option: d
+    explanation: "Correct. The path is /var/log/pods/<namespace>_<pod>_<uid>/<container>/<n>.log."
+
+  - id: ats087-final-030-02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Rotation defaults"
+    source_readings:
+      - sections/section-030/module-03/course-02-log-rotation-and-log-loss.md
+    prompt: "Which fields set the log rotation of the kubelet?"
+    options:
+      - id: a
+        text: "containerLogMaxSize and containerLogMaxFiles"
+        explanation: "Correct. Defaults are 10Mi and 5 files."
+      - id: b
+        text: "logRotateDays and logRotateCount"
+        explanation: "Not correct."
+      - id: c
+        text: "maxLogSize and maxPods"
+        explanation: "Not correct."
+      - id: d
+        text: "containerLogTtl and containerLogLevel"
+        explanation: "Not correct."
+    correct_option: a
+    explanation: "Correct. Defaults are 10Mi and 5 files."
+
+  - id: ats087-final-030-03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "DaemonSet collector"
+    source_readings:
+      - sections/section-030/module-03/course-03-collectors-on-the-node.md
+    prompt: "Why does a log collector run as a DaemonSet?"
+    options:
+      - id: a
+        text: "It needs a stable IP"
+        explanation: "Not correct."
+      - id: b
+        text: "It needs one copy on every node to read the node log files"
+        explanation: "Correct. A DaemonSet runs one pod on every node and can mount /var/log with hostPath."
+      - id: c
+        text: "It must run only on the control plane"
+        explanation: "Not correct."
+      - id: d
+        text: "DaemonSets are faster than Deployments"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. A DaemonSet runs one pod on every node and can mount /var/log with hostPath."
+
+  - id: ats087-final-030-04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Missing client address"
+    source_readings:
+      - sections/section-030/module-04/course-01-the-fields-of-an-access-log-line.md
+    prompt: "What does the default Envoy access log format NOT hold?"
+    options:
+      - id: a
+        text: "The response code"
+        explanation: "Not correct."
+      - id: b
+        text: "The request path"
+        explanation: "Not correct."
+      - id: c
+        text: "The address of the client connection"
+        explanation: "Correct. Add %DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT% to the format to record it."
+      - id: d
+        text: "The x-request-id header"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. Add %DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT% to the format to record it."
+
+  - id: ats087-final-030-05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Request ID"
+    source_readings:
+      - sections/section-030/module-04/course-03-request-ids-and-trace-ids.md
+    prompt: "What is the main use of x-request-id in an audit?"
+    options:
+      - id: a
+        text: "Proving the identity of the client"
+        explanation: "Not correct."
+      - id: b
+        text: "Encrypting the request"
+        explanation: "Not correct."
+      - id: c
+        text: "Setting the response code"
+        explanation: "Not correct."
+      - id: d
+        text: "Finding the lines of one request across logs"
+        explanation: "Correct. A client can send any value, so the ID is for searching, not for proof."
+    correct_option: d
+    explanation: "Correct. A client can send any value, so the ID is for searching, not for proof."
