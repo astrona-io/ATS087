@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Find The Busiest Pod From Network Metrics (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-lab-010-01-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+bootstrap:
+  init:
+  - name: create-example-workloads
+    description: "Single-node kind cluster with Prometheus and node-exporter in `monitoring`, and the example workloads in `starfleet`: the `files` web server, the `fetcher` client that downloads a 2 MiB file and queries a name that does not exist, and the `shuttle` pod with curl."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: busiest-receiver-recorded
+    description: "The report names the pod that receives the most traffic"
+    type: file
+    source: validation/validate-busiest-receiver-recorded.sh
+    hint: "Query rate(container_network_receive_bytes_total[2m]) for the namespace starfleet and take the highest series."
+  - name: drop-metric-recorded
+    description: "The report names the node metric for dropped received packets"
+    type: file
+    source: validation/validate-drop-metric-recorded.sh
+    hint: "The node-exporter metric for received drops ends in receive_drop_total."
+  - name: receive-query-works
+    description: "The saved query returns per-pod receive rates from Prometheus"
+    type: file
+    source: validation/validate-receive-query-works.sh
+    hint: "Use rate() on container_network_receive_bytes_total and filter the namespace starfleet."
+teardown:
+  keepCluster: false

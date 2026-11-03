@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Restore Missing Traces At The Gateway (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-lab-020-cap
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+bootstrap:
+  init:
+  - name: create-example-workloads
+    description: "Single-node kind cluster with Jaeger in `monitoring`, and in `starfleet` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies that report traces, the `caller` client and the `shuttle` pod with curl."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: edge-samples-requests
+    description: "The edge proxy configuration samples all requests"
+    type: file
+    source: validation/validate-edge-samples-requests.sh
+    hint: "Set random_sampling to 100 in the HttpConnectionManager tracing block of the ConfigMap edge-envoy."
+  - name: edge-restarted
+    description: "The edge Deployment is available with the new configuration"
+    type: file
+    source: validation/validate-edge-restarted.sh
+    hint: "Envoy reads its static configuration at start, so restart the Deployment after you change the ConfigMap."
+  - name: new-trace-appears
+    description: "A new request without a trace header creates a trace in Jaeger"
+    type: file
+    source: validation/validate-new-trace-appears.sh
+    hint: "Send a request through edge and search Jaeger for the service edge after the restart."
+  - name: trace-spans-both-proxies
+    description: "The new trace has spans from the edge and the backend proxy"
+    type: file
+    source: validation/validate-trace-spans-both-proxies.sh
+    hint: "The backend-proxy continues the trace of edge through the traceparent header."
+teardown:
+  keepCluster: false

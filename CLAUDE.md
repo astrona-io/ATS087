@@ -222,49 +222,40 @@ The outline is a starting point. Split broad objectives into several modules
 when writing content. Keep every objective covered and update the manifest and
 curriculum map together.
 
-### Preparation status
+### Build status
 
-This is the first preparation commit. The introduction and section files are
-placeholders. Technical sections carry `draft: true` until their material is
-written and reviewed. There are no runnable playgrounds, graded labs, quizzes,
-or tested reference solutions yet. Do not claim that any environment has been
-installed or verified.
+The maintainer lifted the reading-only limit. Each section has two modules, each with a landing page, two reading parts, a summary, a playground and a graded lab. Each section has a capstone lab and a `quiz.yaml`, and `sections/final-domain-quiz.yaml` ends the course. Technical pages keep `draft: true`. Everything is untested: the labs and playgrounds passed `astrona validate`, `bash -n` and a YAML parse only. Do not claim that any environment has been run.
 
-CKNE is under development. Its published domains are provisional. Recheck the development page before building content, and keep this course outside the 16 current Golden Kubestronaut requirements.
+CKNE is under development. Its published domains are provisional. Recheck the development page before changing content, and keep this course outside the 16 current Golden Kubestronaut requirements.
 
-### Environment plans and terminology
+### Environments
 
-Plan Linux network tools, Kubernetes, CNI plugins and Gateway API. Multiple interfaces and cross-cluster exercises may need additional nodes or clusters. The exam is under development; verify its format and versions before authoring.
+Every environment is a single-node kind cluster running Kubernetes 1.35 with plain manifests, one fixture per section: Prometheus 3.15.1 with node-exporter and cAdvisor scraping (section 010), Jaeger 2.22.0 with two Envoy 1.39.6 proxies and podinfo 6.15.0 (section 020), and CoreDNS plus an Envoy proxy with an access log (section 030). Labs are graded by comparing a ConfigMap that the learner writes with live values, or by checking the changed configuration. The tracing labs use `jq` on the learner machine. The Jaeger `/api/traces` path is an internal API and the Envoy span tag names are not documented as stable.
 
-Define acronyms and use the technology's own terms. Example workload names may
-use `bridge`, `scout`, `shuttle`, `probe`, `starfleet` and `outpost` when an
-application helps teach the objective. Build only the workloads needed for the
-exercise. Do not copy Istio-specific images, ports, identities, API objects or
-version pins from ATS015 into an unrelated domain.
+Define acronyms and use the technology own terms. Example workload names use `bridge`, `scout`, `shuttle`, `probe`, `starfleet` and `outpost`. Do not copy Istio-specific images, ports or identities from ATS015.
 
 ### Course and lab metadata
 
-The introduction is first in `astrona.yaml`, followed by the planned sections.
+The introduction is first in `astrona.yaml`, followed by the three sections.
 Each section starts with its overview, then its modules. When a module is built,
 add short reading parts, a playground if it needs one, labs immediately after
 the parts they practise, and a final summary. The summary ends with
 `<!-- astrona:playground:destroy -->` when the module has a playground.
 
-Every future lab needs `difficulty`, `estimated_duration`, `topic`, `task_kind`,
+Every lab needs `difficulty`, `estimated_duration`, `topic`, `task_kind`,
 `tags`, `learning_goals` and `resources`. Difficulty is `beginner`, `intermediate`
 or `advanced`. Task kind is `build`, `troubleshooting` or `migration`. Use
 `observability` as the initial topic. Extend the topic list only when a
 module needs a distinct learner-facing filter.
 
-Initial tag vocabulary: `ckne`, `observability`. Add the actual
+Tag vocabulary: `ckne`, `observability`. Add the actual
 resource, protocol and tool names before creating a lab; each lab needs 4 to 8
 relevant tags. Use 2 or 3 learning goals beginning with verbs and 1 to 4 official
 documentation resources. Never invent a quiz answer or command output.
 
-### Running things when environments exist
+### Running things
 
-These are the naming conventions for future environments, not runnable examples
-in this preparation commit:
+These are the naming conventions for the environments:
 
 - Playground: `ats-087-playground-<section>-<module>`.
 - Lab: `ats-087-lab-<section>-<module>-<lab>`.
@@ -293,8 +284,4 @@ author research; learner pages follow the shared rules for outside links.
 
 ### Authoring workflow
 
-Plan the domain, refine its outline, build one module at a time, then write and
-check its labs, playground, quiz and assessment. The `astrona-course-*` skills
-may support these jobs when installed. Preparation does not imply they have
-been run. Keep lessons and environments as placeholders until the maintainer
-starts content authoring.
+Build one module at a time, then write and check its labs, playground and quiz. Keep `astrona.yaml`, the section READMEs, `CURRICULUM.md` and `.astrona/build-state.yaml` in step. The `astrona-course-*` skills may support these jobs when installed.

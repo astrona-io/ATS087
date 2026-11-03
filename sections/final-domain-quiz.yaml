@@ -1,0 +1,358 @@
+# Final domain knowledge check across all three sections.
+schema_version: 1
+kind: question_bank
+id: ats087-final
+course_id: ATS087
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: domain
+  id: observability
+  title: "Observability"
+questions:
+  - id: ats087-final-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain how Prometheus collects metrics"
+    source_readings:
+      - sections/section-010/module-01/course-01-how-network-metrics-are-collected.md
+    prompt: "How does Prometheus get the metrics of a node-exporter target?"
+    options:
+      - id: a
+        text: "The exporter pushes each value to Prometheus when it changes."
+        explanation: "Not correct. Prometheus does not wait for pushes from exporters."
+      - id: b
+        text: "The kubelet copies the values into the Prometheus data directory."
+        explanation: "Not correct. The kubelet does not write into Prometheus storage."
+      - id: c
+        text: "It sends an HTTP request to the target at every scrape interval and reads the text answer."
+        explanation: "Correct. Prometheus pulls the data. The exporter only answers."
+      - id: d
+        text: "Prometheus reads the file `/proc/net/dev` of each node itself."
+        explanation: "Not correct. Prometheus does not read node files. node-exporter does."
+    correct_option: c
+    explanation: "Correct. Prometheus pulls the data. The exporter only answers."
+
+  - id: ats087-final-q02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Turn a counter into a rate"
+    source_readings:
+      - sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+    prompt: "Which query shows the receive speed in bytes per second of every pod in the namespace `starfleet`?"
+    options:
+      - id: a
+        text: "`container_network_receive_bytes_total{namespace=\"starfleet\"}`"
+        explanation: "Not correct. This returns the raw counter, which only grows."
+      - id: b
+        text: "`rate(container_network_receive_bytes_total[2m])` without a namespace matcher"
+        explanation: "Not correct. It covers every namespace and every interface series."
+      - id: c
+        text: "`topk(1, container_network_receive_bytes_total)`"
+        explanation: "Not correct. It ranks raw counters and does not show a speed."
+      - id: d
+        text: "`sum by (pod) (rate(container_network_receive_bytes_total{namespace=\"starfleet\"}[2m]))`"
+        explanation: "Correct. `rate()` turns the counter into a speed and `sum by (pod)` joins the interfaces of each pod."
+    correct_option: d
+    explanation: "Correct. `rate()` turns the counter into a speed and `sum by (pod)` joins the interfaces of each pod."
+
+  - id: ats087-final-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Separate errors and drops"
+    source_readings:
+      - sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+    prompt: "A node interface has a drop rate above zero that stays for an hour. What does a drop mean?"
+    options:
+      - id: a
+        text: "A packet was received but discarded before it reached a program, often because of a full queue."
+        explanation: "Correct. Drops point to overload or to a rule that discards packets."
+      - id: b
+        text: "A packet carried a bad checksum and the sender repeated it."
+        explanation: "Not correct. Faulty packets are counted as errors, not as drops."
+      - id: c
+        text: "A pod restarted and its counter went back to zero."
+        explanation: "Not correct. A restart is a counter reset and does not count as a drop."
+      - id: d
+        text: "The scrape failed and `up` was 0."
+        explanation: "Not correct. A failed scrape is a separate matter from a drop counter."
+    correct_option: a
+    explanation: "Correct. Drops point to overload or to a rule that discards packets."
+
+  - id: ats087-final-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compute a quantile from a histogram"
+    source_readings:
+      - sections/section-010/module-02/course-01-coredns-metrics-and-histograms.md
+    prompt: "Which query estimates the 99th percentile of the DNS answer time?"
+    options:
+      - id: a
+        text: "`histogram_quantile(0.99, coredns_dns_request_duration_seconds_sum)`"
+        explanation: "Not correct. The sum series is not a set of buckets."
+      - id: b
+        text: "`histogram_quantile(0.99, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket[5m])))`"
+        explanation: "Correct. The buckets are summed by `le` after `rate()`, then `histogram_quantile()` estimates the percentile."
+      - id: c
+        text: "`rate(coredns_dns_request_duration_seconds_count[5m]) * 0.99`"
+        explanation: "Not correct. This scales the request rate and is not a percentile."
+      - id: d
+        text: "`topk(0.99, coredns_dns_request_duration_seconds_bucket)`"
+        explanation: "Not correct. `topk` ranks series and does not estimate quantiles."
+    correct_option: b
+    explanation: "Correct. The buckets are summed by `le` after `rate()`, then `histogram_quantile()` estimates the percentile."
+
+  - id: ats087-final-q05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Reload Prometheus rules"
+    source_readings:
+      - sections/section-010/module-02/course-02-recording-and-alerting-rules.md
+    prompt: "You changed a ConfigMap that holds a rule file. What is needed so that the running Prometheus uses the new rules?"
+    options:
+      - id: a
+        text: "Nothing. Prometheus watches the ConfigMap object in the API server."
+        explanation: "Not correct. Prometheus reads files and does not watch ConfigMap objects."
+      - id: b
+        text: "Delete the node-exporter pods."
+        explanation: "Not correct. node-exporter plays no part in rule loading."
+      - id: c
+        text: "Wait for the mounted file to update, then send a POST to `/-/reload`, which needs `--web.enable-lifecycle`."
+        explanation: "Correct. A mounted ConfigMap updates with a delay, and the reload path only works with the lifecycle flag."
+      - id: d
+        text: "Change the scrape interval of every job."
+        explanation: "Not correct. The scrape interval does not control rule files."
+    correct_option: c
+    explanation: "Correct. A mounted ConfigMap updates with a delay, and the reload path only works with the lifecycle flag."
+
+  - id: ats087-final-q06
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Read the traceparent header"
+    source_readings:
+      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+    prompt: "In `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`, which part is the trace ID?"
+    options:
+      - id: a
+        text: "`00f067aa0ba902b7`"
+        explanation: "Not correct. This is the parent span ID of 16 characters."
+      - id: b
+        text: "`01`"
+        explanation: "Not correct. These are the trace flags."
+      - id: c
+        text: "`00` at the start"
+        explanation: "Not correct. This is the version of the format."
+      - id: d
+        text: "`4bf92f3577b34da6a3ce929d0e0e4736`"
+        explanation: "Correct. The second field has 32 hexadecimal characters and is the trace ID."
+    correct_option: d
+    explanation: "Correct. The second field has 32 hexadecimal characters and is the trace ID."
+
+  - id: ats087-final-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain context propagation"
+    source_readings:
+      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+    prompt: "A service receives a `traceparent` header and calls the next service without forwarding any trace header. What happens?"
+    options:
+      - id: a
+        text: "The trace is split, because the next service starts a new trace."
+        explanation: "Correct. Context travels in the request, so a dropped header breaks the trace."
+      - id: b
+        text: "The next service reads the trace ID from shared memory."
+        explanation: "Not correct. Services do not share memory for trace context."
+      - id: c
+        text: "The backend repairs the link by matching timestamps."
+        explanation: "Not correct. Jaeger does not join traces by time."
+      - id: d
+        text: "Nothing changes, because the trace ID is derived from the source address."
+        explanation: "Not correct. The trace ID is taken from the header."
+    correct_option: a
+    explanation: "Correct. Context travels in the request, so a dropped header breaks the trace."
+
+  - id: ats087-final-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Find the slow hop"
+    source_readings:
+      - sections/section-020/module-02/course-01-locating-latency-in-a-trace.md
+    prompt: "The edge span lasts 3.02 seconds and its child lasts 3.01 seconds. What does this say about the edge proxy?"
+    options:
+      - id: a
+        text: "The edge proxy is the slow hop because it has the longest span."
+        explanation: "Not correct. The outer span is always longest because it contains the others."
+      - id: b
+        text: "Its own time is about 0.01 seconds, so the time is spent further down the path."
+        explanation: "Correct. Own time is the duration minus the duration of the children."
+      - id: c
+        text: "The edge proxy dropped packets."
+        explanation: "Not correct. The numbers do not show packet loss."
+      - id: d
+        text: "The trace is invalid, because a parent cannot be longer than its child."
+        explanation: "Not correct. A parent contains its child and is normally longer."
+    correct_option: b
+    explanation: "Correct. Own time is the duration minus the duration of the children."
+
+  - id: ats087-final-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain head-based sampling"
+    source_readings:
+      - sections/section-020/module-02/course-02-sampling-traces.md
+    prompt: "With head-based sampling at 1 percent, a rare fault occurs in 0.1 percent of requests. What is the effect?"
+    options:
+      - id: a
+        text: "Every faulty request is always recorded."
+        explanation: "Not correct. That would be tail-based sampling."
+      - id: b
+        text: "The proxy records all requests but stores 1 percent of each."
+        explanation: "Not correct. The decision is per request, not per span."
+      - id: c
+        text: "Traces of that fault are rare, because the decision is made before the outcome is known."
+        explanation: "Correct. Head-based sampling cannot favour slow or failed requests."
+      - id: d
+        text: "The fault is hidden from metrics too."
+        explanation: "Not correct. Metrics count every request regardless of sampling."
+    correct_option: c
+    explanation: "Correct. Head-based sampling cannot favour slow or failed requests."
+
+  - id: ats087-final-q10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Change the sampling of Envoy"
+    source_readings:
+      - sections/section-020/module-02/course-02-sampling-traces.md
+    prompt: "You change `random_sampling` in the ConfigMap of an Envoy proxy that reads it from a file. What else is needed?"
+    options:
+      - id: a
+        text: "Nothing, because Envoy reloads the file every second."
+        explanation: "Not correct. This setup reads the static file only at start."
+      - id: b
+        text: "Restart Jaeger."
+        explanation: "Not correct. Jaeger does not hold the sampling setting."
+      - id: c
+        text: "Change the `traceparent` header of every client."
+        explanation: "Not correct. The proxy decides on its own setting."
+      - id: d
+        text: "Restart the pods, for example with `kubectl rollout restart`, because Envoy reads the file at start."
+        explanation: "Correct. The running proxy keeps the old value."
+    correct_option: d
+    explanation: "Correct. The running proxy keeps the old value."
+
+  - id: ats087-final-q11
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Enable DNS query logging"
+    source_readings:
+      - sections/section-030/module-01/course-01-the-corefile-and-the-log-plugin.md
+    prompt: "What turns on query logging in CoreDNS?"
+    options:
+      - id: a
+        text: "Adding the plugin name `log` to the server block of the Corefile."
+        explanation: "Correct. The `log` plugin writes one line per query."
+      - id: b
+        text: "Setting the label `log=true` on the pods."
+        explanation: "Not correct. Labels do not change CoreDNS behaviour."
+      - id: c
+        text: "Scaling the Deployment to zero and back."
+        explanation: "Not correct. Restarting does not add a plugin."
+      - id: d
+        text: "Adding `log` to the Prometheus configuration."
+        explanation: "Not correct. The CoreDNS Corefile controls its own log."
+    correct_option: a
+    explanation: "Correct. The `log` plugin writes one line per query."
+
+  - id: ats087-final-q12
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the reload plugin"
+    source_readings:
+      - sections/section-030/module-01/course-01-the-corefile-and-the-log-plugin.md
+    prompt: "You enabled `log` and see no query lines after ten seconds. What is the most likely reason?"
+    options:
+      - id: a
+        text: "The `log` plugin only writes to a file on the node."
+        explanation: "Not correct. It writes to the standard output."
+      - id: b
+        text: "The changed Corefile has not reached the pods yet, which can take about two minutes."
+        explanation: "Correct. The mounted ConfigMap updates with a delay and the reload plugin checks at an interval."
+      - id: c
+        text: "CoreDNS needs a new image."
+        explanation: "Not correct. No image change is needed."
+      - id: d
+        text: "Queries are logged only at night."
+        explanation: "Not correct. There is no time rule."
+    correct_option: b
+    explanation: "Correct. The mounted ConfigMap updates with a delay and the reload plugin checks at an interval."
+
+  - id: ats087-final-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Select response classes"
+    source_readings:
+      - sections/section-030/module-01/course-02-selecting-and-reading-dns-logs.md
+    prompt: "Which option of the `log` plugin keeps only failed name lookups?"
+    options:
+      - id: a
+        text: "`class success`"
+        explanation: "Not correct. This keeps NOERROR answers."
+      - id: b
+        text: "`class all`"
+        explanation: "Not correct. This keeps every answer."
+      - id: c
+        text: "`class denial`"
+        explanation: "Correct. The denial class holds NXDOMAIN answers and empty NOERROR answers."
+      - id: d
+        text: "`class error` alone for NXDOMAIN"
+        explanation: "Not correct. The error class holds other codes such as SERVFAIL."
+    correct_option: c
+    explanation: "Correct. The denial class holds NXDOMAIN answers and empty NOERROR answers."
+
+  - id: ats087-final-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose the operator for the client address"
+    source_readings:
+      - sections/section-030/module-02/course-01-envoy-access-logs-and-formats.md
+    prompt: "Which operator gives the IP address of the connected client without its port?"
+    options:
+      - id: a
+        text: "`%RESPONSE_CODE%`"
+        explanation: "Not correct. This is the HTTP status."
+      - id: b
+        text: "`%REQ(:PATH)%`"
+        explanation: "Not correct. This is the request path."
+      - id: c
+        text: "`%DURATION%`"
+        explanation: "Not correct. This is the time of the request."
+      - id: d
+        text: "`%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%`"
+        explanation: "Correct. Downstream is the side that sends the request to the proxy."
+    correct_option: d
+    explanation: "Correct. Downstream is the side that sends the request to the proxy."
+
+  - id: ats087-final-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Apply an Envoy change"
+    source_readings:
+      - sections/section-030/module-02/course-02-json-logs-for-an-audit.md
+    prompt: "You changed the access log in the ConfigMap that holds the Envoy file. The log lines look the same. What do you do?"
+    options:
+      - id: a
+        text: "Restart the Deployment so that the pods read the new file."
+        explanation: "Correct. Envoy reads its configuration at start in this setup."
+      - id: b
+        text: "Delete the ConfigMap."
+        explanation: "Not correct. The proxy would then lose its configuration."
+      - id: c
+        text: "Wait, because the log format changes by itself after 24 hours."
+        explanation: "Not correct. The format does not change by itself."
+      - id: d
+        text: "Restart CoreDNS."
+        explanation: "Not correct. CoreDNS does not carry HTTP traffic."
+    correct_option: a
+    explanation: "Correct. Envoy reads its configuration at start in this setup."
+
