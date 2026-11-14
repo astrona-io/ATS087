@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne">
+    <img src="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne/domains/ATS087.svg" alt="ATS087: Observability, part of the Certified Kubernetes Network Engineer course on Astrona" width="100%">
+  </a>
+</p>
+
 # Observability (ATS087)
 
 Certified Kubernetes Network Engineer (CKNE): Observability, worth 15% of the official curriculum. This course belongs to the [ATP017 training path](https://github.com/astrona-io/ATP017).
