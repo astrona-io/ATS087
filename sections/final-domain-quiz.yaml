@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain how Prometheus collects metrics"
     source_readings:
-      - sections/section-010/module-01/course-01-how-network-metrics-are-collected.md
+      - sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
     prompt: "How does Prometheus get the metrics of a node-exporter target?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Turn a counter into a rate"
     source_readings:
-      - sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+      - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
     prompt: "Which query shows the receive speed in bytes per second of every pod in the namespace `starfleet`?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Separate errors and drops"
     source_readings:
-      - sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+      - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
     prompt: "A node interface has a drop rate above zero that stays for an hour. What does a drop mean?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compute a quantile from a histogram"
     source_readings:
-      - sections/section-010/module-02/course-01-coredns-metrics-and-histograms.md
+      - sections/section-010/module-20/course-010-coredns-metrics-and-histograms.md
     prompt: "Which query estimates the 99th percentile of the DNS answer time?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Reload Prometheus rules"
     source_readings:
-      - sections/section-010/module-02/course-02-recording-and-alerting-rules.md
+      - sections/section-010/module-20/course-020-recording-and-alerting-rules.md
     prompt: "You changed a ConfigMap that holds a rule file. What is needed so that the running Prometheus uses the new rules?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: beginner
     learning_objective: "Read the traceparent header"
     source_readings:
-      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
     prompt: "In `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`, which part is the trace ID?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain context propagation"
     source_readings:
-      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
     prompt: "A service receives a `traceparent` header and calls the next service without forwarding any trace header. What happens?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Find the slow hop"
     source_readings:
-      - sections/section-020/module-02/course-01-locating-latency-in-a-trace.md
+      - sections/section-020/module-20/course-010-locating-latency-in-a-trace.md
     prompt: "The edge span lasts 3.02 seconds and its child lasts 3.01 seconds. What does this say about the edge proxy?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain head-based sampling"
     source_readings:
-      - sections/section-020/module-02/course-02-sampling-traces.md
+      - sections/section-020/module-20/course-020-sampling-traces.md
     prompt: "With head-based sampling at 1 percent, a rare fault occurs in 0.1 percent of requests. What is the effect?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Change the sampling of Envoy"
     source_readings:
-      - sections/section-020/module-02/course-02-sampling-traces.md
+      - sections/section-020/module-20/course-020-sampling-traces.md
     prompt: "You change `random_sampling` in the ConfigMap of an Envoy proxy that reads it from a file. What else is needed?"
     options:
       - id: a
@@ -246,7 +246,7 @@ questions:
     difficulty: beginner
     learning_objective: "Enable DNS query logging"
     source_readings:
-      - sections/section-030/module-01/course-01-the-corefile-and-the-log-plugin.md
+      - sections/section-030/module-10/course-010-the-corefile-and-the-log-plugin.md
     prompt: "What turns on query logging in CoreDNS?"
     options:
       - id: a
@@ -269,7 +269,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the reload plugin"
     source_readings:
-      - sections/section-030/module-01/course-01-the-corefile-and-the-log-plugin.md
+      - sections/section-030/module-10/course-010-the-corefile-and-the-log-plugin.md
     prompt: "You enabled `log` and see no query lines after ten seconds. What is the most likely reason?"
     options:
       - id: a
@@ -292,7 +292,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Select response classes"
     source_readings:
-      - sections/section-030/module-01/course-02-selecting-and-reading-dns-logs.md
+      - sections/section-030/module-10/course-020-selecting-and-reading-dns-logs.md
     prompt: "Which option of the `log` plugin keeps only failed name lookups?"
     options:
       - id: a
@@ -315,7 +315,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose the operator for the client address"
     source_readings:
-      - sections/section-030/module-02/course-01-envoy-access-logs-and-formats.md
+      - sections/section-030/module-20/course-010-envoy-access-logs-and-formats.md
     prompt: "Which operator gives the IP address of the connected client without its port?"
     options:
       - id: a
@@ -338,7 +338,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Apply an Envoy change"
     source_readings:
-      - sections/section-030/module-02/course-02-json-logs-for-an-audit.md
+      - sections/section-030/module-20/course-020-json-logs-for-an-audit.md
     prompt: "You changed the access log in the ConfigMap that holds the Envoy file. The log lines look the same. What do you do?"
     options:
       - id: a
@@ -361,7 +361,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Apply the USE method"
     source_readings:
-      - sections/section-010/module-03/course-01-the-use-method-for-a-network-interface.md
+      - sections/section-010/module-30/course-010-the-use-method-for-a-network-interface.md
     prompt: "What do the three letters of the USE method stand for?"
     options:
       - id: a
@@ -384,7 +384,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compute the retransmission ratio"
     source_readings:
-      - sections/section-010/module-03/course-02-tcp-retransmissions-and-segment-counters.md
+      - sections/section-010/module-30/course-020-tcp-retransmissions-and-segment-counters.md
     prompt: "How do you compute the TCP retransmission ratio?"
     options:
       - id: a
@@ -407,7 +407,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the conntrack metrics"
     source_readings:
-      - sections/section-010/module-03/course-03-the-conntrack-table.md
+      - sections/section-010/module-30/course-030-the-conntrack-table.md
     prompt: "Which metric holds the size of the conntrack table?"
     options:
       - id: a
@@ -430,7 +430,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the golden signals"
     source_readings:
-      - sections/section-010/module-04/course-01-the-four-golden-signals.md
+      - sections/section-010/module-40/course-010-the-four-golden-signals.md
     prompt: "Which list holds the four golden signals?"
     options:
       - id: a
@@ -453,7 +453,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the burn rate"
     source_readings:
-      - sections/section-010/module-04/course-03-service-level-objectives-and-burn-rates.md
+      - sections/section-010/module-40/course-030-service-level-objectives-and-burn-rates.md
     prompt: "What does a burn rate of 1 mean?"
     options:
       - id: a
@@ -476,7 +476,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the OTLP ports"
     source_readings:
-      - sections/section-020/module-03/course-01-the-collector-and-otlp.md
+      - sections/section-020/module-30/course-010-the-collector-and-otlp.md
     prompt: "Which ports does OTLP use by default?"
     options:
       - id: a
@@ -499,7 +499,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Pipeline flow"
     source_readings:
-      - sections/section-020/module-03/course-02-the-structure-of-a-collector-configuration.md
+      - sections/section-020/module-30/course-020-the-structure-of-a-collector-configuration.md
     prompt: "In which order does data flow through a pipeline?"
     options:
       - id: a
@@ -522,7 +522,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Purpose of batch"
     source_readings:
-      - sections/section-020/module-03/course-03-processors-batch-memory-limiter-and-attributes.md
+      - sections/section-020/module-30/course-030-processors-batch-memory-limiter-and-attributes.md
     prompt: "What does the batch processor do?"
     options:
       - id: a
@@ -545,7 +545,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read traceparent"
     source_readings:
-      - sections/section-020/module-04/course-01-the-headers-that-carry-context.md
+      - sections/section-020/module-40/course-010-the-headers-that-carry-context.md
     prompt: "What is the last field of a traceparent header?"
     options:
       - id: a
@@ -568,7 +568,7 @@ questions:
     difficulty: intermediate
     learning_objective: "B3"
     source_readings:
-      - sections/section-020/module-04/course-03-other-formats-and-the-proxy-configuration.md
+      - sections/section-020/module-40/course-030-other-formats-and-the-proxy-configuration.md
     prompt: "Which header is the single-header form of B3?"
     options:
       - id: a
@@ -591,7 +591,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Log path"
     source_readings:
-      - sections/section-030/module-03/course-01-where-container-logs-live.md
+      - sections/section-030/module-30/course-010-where-container-logs-live.md
     prompt: "Under which directory does the kubelet keep the log files of pods?"
     options:
       - id: a
@@ -614,7 +614,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Rotation defaults"
     source_readings:
-      - sections/section-030/module-03/course-02-log-rotation-and-log-loss.md
+      - sections/section-030/module-30/course-020-log-rotation-and-log-loss.md
     prompt: "Which fields set the log rotation of the kubelet?"
     options:
       - id: a
@@ -637,7 +637,7 @@ questions:
     difficulty: intermediate
     learning_objective: "DaemonSet collector"
     source_readings:
-      - sections/section-030/module-03/course-03-collectors-on-the-node.md
+      - sections/section-030/module-30/course-030-collectors-on-the-node.md
     prompt: "Why does a log collector run as a DaemonSet?"
     options:
       - id: a
@@ -660,7 +660,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Missing client address"
     source_readings:
-      - sections/section-030/module-04/course-01-the-fields-of-an-access-log-line.md
+      - sections/section-030/module-40/course-010-the-fields-of-an-access-log-line.md
     prompt: "What does the default Envoy access log format NOT hold?"
     options:
       - id: a
@@ -683,7 +683,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Request ID"
     source_readings:
-      - sections/section-030/module-04/course-03-request-ids-and-trace-ids.md
+      - sections/section-030/module-40/course-030-request-ids-and-trace-ids.md
     prompt: "What is the main use of x-request-id in an audit?"
     options:
       - id: a

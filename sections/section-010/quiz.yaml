@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain how Prometheus collects metrics"
     source_readings:
-      - sections/section-010/module-01/course-01-how-network-metrics-are-collected.md
+      - sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
     prompt: "How does Prometheus get the metrics of a node-exporter target?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Tell the metric types apart"
     source_readings:
-      - sections/section-010/module-01/course-01-how-network-metrics-are-collected.md
+      - sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
     prompt: "The metric `node_network_receive_bytes_total` keeps growing and resets to zero only when node-exporter restarts. Which type is it?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the exporter for pod network metrics"
     source_readings:
-      - sections/section-010/module-01/course-01-how-network-metrics-are-collected.md
+      - sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
     prompt: "Which component gives the network counters of each pod, labelled with namespace and pod?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Turn a counter into a rate"
     source_readings:
-      - sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+      - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
     prompt: "Which query shows the receive speed in bytes per second of every pod in the namespace `starfleet`?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose a range for rate"
     source_readings:
-      - sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+      - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
     prompt: "The scrape interval is 15 seconds. Which range is the smallest sensible choice for `rate()`?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Separate errors and drops"
     source_readings:
-      - sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+      - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
     prompt: "A node interface has a drop rate above zero that stays for an hour. What does a drop mean?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: beginner
     learning_objective: "Read the response codes of CoreDNS"
     source_readings:
-      - sections/section-010/module-02/course-01-coredns-metrics-and-histograms.md
+      - sections/section-010/module-20/course-010-coredns-metrics-and-histograms.md
     prompt: "CoreDNS answers a query for a name that does not exist. Which response code does it use?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compute a quantile from a histogram"
     source_readings:
-      - sections/section-010/module-02/course-01-coredns-metrics-and-histograms.md
+      - sections/section-010/module-20/course-010-coredns-metrics-and-histograms.md
     prompt: "Which query estimates the 99th percentile of the DNS answer time?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain alert states"
     source_readings:
-      - sections/section-010/module-02/course-02-recording-and-alerting-rules.md
+      - sections/section-010/module-20/course-020-recording-and-alerting-rules.md
     prompt: "An alerting rule has `for: 1m`. The condition became true 30 seconds ago and is still true. In which state is the alert?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Reload Prometheus rules"
     source_readings:
-      - sections/section-010/module-02/course-02-recording-and-alerting-rules.md
+      - sections/section-010/module-20/course-020-recording-and-alerting-rules.md
     prompt: "You changed a ConfigMap that holds a rule file. What is needed so that the running Prometheus uses the new rules?"
     options:
       - id: a
@@ -246,7 +246,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Apply the USE method"
     source_readings:
-      - sections/section-010/module-03/course-01-the-use-method-for-a-network-interface.md
+      - sections/section-010/module-30/course-010-the-use-method-for-a-network-interface.md
     prompt: "What do the three letters of the USE method stand for?"
     options:
       - id: a
@@ -269,7 +269,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compute link utilization"
     source_readings:
-      - sections/section-010/module-03/course-01-the-use-method-for-a-network-interface.md
+      - sections/section-010/module-30/course-010-the-use-method-for-a-network-interface.md
     prompt: "Which two metrics give the utilization of a node interface?"
     options:
       - id: a
@@ -292,7 +292,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compute the retransmission ratio"
     source_readings:
-      - sections/section-010/module-03/course-02-tcp-retransmissions-and-segment-counters.md
+      - sections/section-010/module-30/course-020-tcp-retransmissions-and-segment-counters.md
     prompt: "How do you compute the TCP retransmission ratio?"
     options:
       - id: a
@@ -315,7 +315,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read conntrack usage"
     source_readings:
-      - sections/section-010/module-03/course-03-the-conntrack-table.md
+      - sections/section-010/module-30/course-030-the-conntrack-table.md
     prompt: "What happens when the conntrack table of a node is full?"
     options:
       - id: a
@@ -338,7 +338,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the conntrack metrics"
     source_readings:
-      - sections/section-010/module-03/course-03-the-conntrack-table.md
+      - sections/section-010/module-30/course-030-the-conntrack-table.md
     prompt: "Which metric holds the size of the conntrack table?"
     options:
       - id: a
@@ -361,7 +361,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Reach the kube-proxy metrics"
     source_readings:
-      - sections/section-010/module-03/course-04-metrics-of-kube-proxy.md
+      - sections/section-010/module-30/course-040-metrics-of-kube-proxy.md
     prompt: "Why does Prometheus often fail to scrape kube-proxy in a default kind cluster?"
     options:
       - id: a
@@ -384,7 +384,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the golden signals"
     source_readings:
-      - sections/section-010/module-04/course-01-the-four-golden-signals.md
+      - sections/section-010/module-40/course-010-the-four-golden-signals.md
     prompt: "Which list holds the four golden signals?"
     options:
       - id: a
@@ -407,7 +407,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State of an alert"
     source_readings:
-      - sections/section-010/module-04/course-02-alert-rules-with-labels-and-durations.md
+      - sections/section-010/module-40/course-020-alert-rules-with-labels-and-durations.md
     prompt: "An alert expression has been true for 30 seconds and the rule has for: 2m. What state does the alert have?"
     options:
       - id: a
@@ -430,7 +430,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the burn rate"
     source_readings:
-      - sections/section-010/module-04/course-03-service-level-objectives-and-burn-rates.md
+      - sections/section-010/module-40/course-030-service-level-objectives-and-burn-rates.md
     prompt: "What does a burn rate of 1 mean?"
     options:
       - id: a
@@ -453,7 +453,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Routing in Alertmanager"
     source_readings:
-      - sections/section-010/module-04/course-04-routing-alerts-with-alertmanager.md
+      - sections/section-010/module-40/course-040-routing-alerts-with-alertmanager.md
     prompt: "Which Alertmanager feature mutes an alert while another alert is firing?"
     options:
       - id: a

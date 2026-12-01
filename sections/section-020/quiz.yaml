@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Define a span and a trace"
     source_readings:
-      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
     prompt: "What do all spans of one request have in common?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Read the traceparent header"
     source_readings:
-      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
     prompt: "In `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`, which part is the trace ID?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain context propagation"
     source_readings:
-      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
     prompt: "A service receives a `traceparent` header and calls the next service without forwarding any trace header. What happens?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the first span of a proxy"
     source_readings:
-      - sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
     prompt: "Why can a proxy span not show what the application did during the request?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the OTLP port"
     source_readings:
-      - sections/section-020/module-01/course-02-exporting-and-querying-traces.md
+      - sections/section-020/module-10/course-020-exporting-and-querying-traces.md
     prompt: "Over which port does Envoy export spans to Jaeger in this course using OTLP over gRPC?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read a trace from the Jaeger API"
     source_readings:
-      - sections/section-020/module-01/course-02-exporting-and-querying-traces.md
+      - sections/section-020/module-10/course-020-exporting-and-querying-traces.md
     prompt: "Which path returns the spans of the trace `4bf92f3577b34da6a3ce929d0e0e4736` from Jaeger?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Find the slow hop"
     source_readings:
-      - sections/section-020/module-02/course-01-locating-latency-in-a-trace.md
+      - sections/section-020/module-20/course-010-locating-latency-in-a-trace.md
     prompt: "The edge span lasts 3.02 seconds and its child lasts 3.01 seconds. What does this say about the edge proxy?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Search for slow traces"
     source_readings:
-      - sections/section-020/module-02/course-01-locating-latency-in-a-trace.md
+      - sections/section-020/module-20/course-010-locating-latency-in-a-trace.md
     prompt: "Which parameter of `/api/traces` returns only traces with a span of the chosen service longer than two seconds?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain head-based sampling"
     source_readings:
-      - sections/section-020/module-02/course-02-sampling-traces.md
+      - sections/section-020/module-20/course-020-sampling-traces.md
     prompt: "With head-based sampling at 1 percent, a rare fault occurs in 0.1 percent of requests. What is the effect?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Change the sampling of Envoy"
     source_readings:
-      - sections/section-020/module-02/course-02-sampling-traces.md
+      - sections/section-020/module-20/course-020-sampling-traces.md
     prompt: "You change `random_sampling` in the ConfigMap of an Envoy proxy that reads it from a file. What else is needed?"
     options:
       - id: a
@@ -246,7 +246,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the OTLP ports"
     source_readings:
-      - sections/section-020/module-03/course-01-the-collector-and-otlp.md
+      - sections/section-020/module-30/course-010-the-collector-and-otlp.md
     prompt: "Which ports does OTLP use by default?"
     options:
       - id: a
@@ -269,7 +269,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read the configuration"
     source_readings:
-      - sections/section-020/module-03/course-02-the-structure-of-a-collector-configuration.md
+      - sections/section-020/module-30/course-020-the-structure-of-a-collector-configuration.md
     prompt: "What turns a defined processor on in a collector?"
     options:
       - id: a
@@ -292,7 +292,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Pipeline flow"
     source_readings:
-      - sections/section-020/module-03/course-02-the-structure-of-a-collector-configuration.md
+      - sections/section-020/module-30/course-020-the-structure-of-a-collector-configuration.md
     prompt: "In which order does data flow through a pipeline?"
     options:
       - id: a
@@ -315,7 +315,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Order of processors"
     source_readings:
-      - sections/section-020/module-03/course-03-processors-batch-memory-limiter-and-attributes.md
+      - sections/section-020/module-30/course-030-processors-batch-memory-limiter-and-attributes.md
     prompt: "Where should the memory_limiter processor be in a pipeline?"
     options:
       - id: a
@@ -338,7 +338,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Purpose of batch"
     source_readings:
-      - sections/section-020/module-03/course-03-processors-batch-memory-limiter-and-attributes.md
+      - sections/section-020/module-30/course-030-processors-batch-memory-limiter-and-attributes.md
     prompt: "What does the batch processor do?"
     options:
       - id: a
@@ -361,7 +361,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Tail sampling"
     source_readings:
-      - sections/section-020/module-03/course-04-sampling-in-the-collector.md
+      - sections/section-020/module-30/course-040-sampling-in-the-collector.md
     prompt: "What does tail sampling need that head sampling does not?"
     options:
       - id: a
@@ -384,7 +384,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read traceparent"
     source_readings:
-      - sections/section-020/module-04/course-01-the-headers-that-carry-context.md
+      - sections/section-020/module-40/course-010-the-headers-that-carry-context.md
     prompt: "What is the last field of a traceparent header?"
     options:
       - id: a
@@ -407,7 +407,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Application duty"
     source_readings:
-      - sections/section-020/module-04/course-02-what-the-application-must-forward.md
+      - sections/section-020/module-40/course-020-what-the-application-must-forward.md
     prompt: "Why does a trace split in two when an application does not forward headers?"
     options:
       - id: a
@@ -430,7 +430,7 @@ questions:
     difficulty: intermediate
     learning_objective: "B3"
     source_readings:
-      - sections/section-020/module-04/course-03-other-formats-and-the-proxy-configuration.md
+      - sections/section-020/module-40/course-030-other-formats-and-the-proxy-configuration.md
     prompt: "Which header is the single-header form of B3?"
     options:
       - id: a
@@ -453,7 +453,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Sampled flag"
     source_readings:
-      - sections/section-020/module-04/course-04-debugging-a-broken-trace.md
+      - sections/section-020/module-40/course-040-debugging-a-broken-trace.md
     prompt: "A client sends traceparent with the flags 00. What do services that respect the flag do?"
     options:
       - id: a
