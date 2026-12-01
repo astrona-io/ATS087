@@ -1,43 +1,50 @@
 # Log Rotation And Log Loss
 
-Log files grow without limit if nobody stops them. The kubelet rotates them, which means it closes a full file and starts a new one, and it removes the oldest files. This part explains the two limits and the situations where logs are lost.
+A log file grows without limit if nothing stops it, and a full disk stops the whole node. So the kubelet rotates log files: it closes a full file, starts a new one and removes the oldest. That protects the node, but it also deletes lines that an audit may need later.
+
+On this page, you read the two rotation limits of your playground and learn the events that remove a log without any warning.
 
 ## The two limits
 
-The kubelet configuration has two fields. `containerLogMaxSize` is the size at which a log file is rotated, 10Mi by default. `containerLogMaxFiles` is the number of files kept for one container, 5 by default. With the defaults, a container keeps about 50 MiB of log at most. A container that writes fast can fill these files in minutes, and the oldest lines are then gone.
+Two fields in the kubelet configuration control rotation:
+
+- `containerLogMaxSize`: the size at which the kubelet rotates a log file. The default is `10Mi`.
+- `containerLogMaxFiles`: the number of files the kubelet keeps for one container. The default is `5`.
+
+With the defaults, a container keeps at most about 50 MiB of log. A container that writes fast can fill that in minutes, and then its oldest lines are gone.
 
 ## When logs are lost
 
-- The pod is deleted or evicted: the kubelet removes the log directory with the pod.
-- The container restarts many times: the kubelet keeps the logs of the last restarts only.
-- The node is replaced or autoscaled away: all files on it disappear.
-- The rotation removes old lines on a busy container.
+Rotation is only one way to lose a log. These events remove log lines too:
 
-None of these produce an error. The log is simply not there when you ask.
+- **The pod is deleted or evicted.** The kubelet removes the log directory together with the pod.
+- **The container restarts.** The kubelet keeps the log of the current container and of the last terminated one. Logs of older restarts are removed.
+- **The node is replaced or scaled away.** Every file on the node disappears with it.
+- **A busy container passes the limits.** Rotation removes the oldest lines.
 
-## Consequences for an audit
+None of these events produce an error. The log is simply not there when you look for it.
 
-For an audit, the node file is not an archive. A record of who was denied access last week must be shipped from the node to a store that has its own retention. The next part explains how.
+For an audit, this means that the file on the node is not an archive. A record of who was denied access last week must leave the node and go to a store that has its own retention.
 
-## Try it
+## Checking the limits on the node
 
-Read the size and count limits from the kubelet configuration on the node of the playground:
+Read the rotation limits from the kubelet configuration on the playground node:
 
 ```sh
 docker exec astro-ats-087-playground-030-03-control-plane grep -i containerLog /var/lib/kubelet/config.yaml
 ```
 
-If the fields are not in the file, the kubelet uses its defaults. Then compare the size of the log file of the proxy with the limit:
+If the command prints nothing, the fields are not set and the kubelet uses its defaults. Then compare the size of the proxy log file with the limit:
 
 ```sh
 docker exec astro-ats-087-playground-030-03-control-plane sh -c 'ls -l /var/log/pods/starfleet_edge-*/*/'
 ```
 
-The size of `0.log` is far below 10 MiB in a new playground. It grows by one line for each request that `edge` handles.
+In a new playground, `0.log` is far below 10 MiB. It grows by one line for each request that `edge` handles.
 
-You now know why a node file cannot be the only copy of an audit log.
+You now know why a file on the node cannot be the only copy of an audit log. The open question is how the lines get off the node before they disappear.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Do not assume that all the lines since the start are still there. A fast writer loses its oldest lines first, and the kubelet does not warn you. Also remember that `--previous` only works for the last terminated instance.
+> Do not assume that every line since the start of the container is still there. A fast writer loses its oldest lines first, and the kubelet does not warn you. `--previous` works only for the last terminated instance of a container, not for older restarts.

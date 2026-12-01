@@ -1,34 +1,40 @@
 # Auditing DNS Traffic With CoreDNS Logs
 
-Metrics tell you how many DNS queries fail. They do not tell you which name failed or which pod asked for it. For an audit that needs this detail, you need a log with one line per query. This module shows how to enable and read the query log of CoreDNS, the DNS server of a Kubernetes cluster, and how to control which queries are written.
+Almost every connection in a cluster starts with a DNS lookup. A pod asks for a name such as `probe.starfleet.svc.cluster.local`, and the cluster DNS server answers with an IP address. When a lookup fails, the application often reports only a vague connection error.
 
-Keep one sentence in mind: **the CoreDNS `log` plugin writes one line per query to the standard output, and the line holds the client address, the name, the type and the response code that an audit needs.**
+CoreDNS is the DNS server of a Kubernetes cluster. Its metrics tell you how many lookups failed. They do not tell you which name failed or which pod asked for it. For that detail, you need a query log: one line for each lookup, with the client address, the name and the answer.
 
-The module has two parts. The first part explains the Corefile, the `log` plugin and the log format. The second part explains how to select what is logged, how to read the lines for an audit and how the `reload` plugin applies a changed Corefile.
+CoreDNS does not write a query log by default. In this module, you turn the log on, read each field of a line, keep only the lines that matter for an audit and find the pod behind a failed lookup.
 
-## Learning objectives
+## What you will learn
 
-After this module you can:
+After this module, you can:
 
-- Read the Corefile of a cluster and find the server block.
-- Enable the `log` plugin and say what each field of a log line means.
-- Restrict logging to some response classes with the `class` option.
-- Explain how the `reload` plugin picks up a changed Corefile.
-- Identify the pod that sent a failing query from the client address in the log.
+- read the Corefile of a cluster and find its server block;
+- turn on the `log` plugin and explain each field of a query line;
+- log only some answers with the `class` option, for example only failed lookups;
+- explain how the `reload` plugin applies a changed Corefile, and why that takes time;
+- find the pod that sent a failed query from the client address in the log.
+
+## How the module is laid out
+
+You start with **The Corefile And The Log Plugin**, which explains how CoreDNS is configured, how to turn on the query log and what each field of a line means. **Selecting And Reading DNS Logs** then limits the log to failed lookups and uses the lines to answer two audit questions: which name failed, and which pod asked for it.
 
 ## Before you start
 
-You need to know pods, Deployments, ConfigMaps and `kubectl logs`. A ConfigMap is an object that stores configuration files for pods. You need the DNS ideas of a name, a record type and a response code. The response code NXDOMAIN means that the name does not exist.
+You should know pods, Deployments, ConfigMaps and `kubectl logs`. A ConfigMap is a Kubernetes object that stores configuration files, which pods can mount as files. You should also know three DNS ideas: a name, a record type such as `A`, and a response code. The response code `NXDOMAIN` means that the name does not exist.
 
-Your playground is a single-node kind cluster running Kubernetes 1.35. CoreDNS runs in `kube-system` and does not log queries yet.
+## Your playground
+
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.35. CoreDNS runs in `kube-system` and does not log queries yet. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
 | `kube-system` | Deployment `coredns` | The cluster DNS server, with the pod label `k8s-app=kube-dns` |
-| `kube-system` | ConfigMap `coredns` | Holds the `Corefile` configuration |
+| `kube-system` | ConfigMap `coredns` | Holds the `Corefile`, the configuration of CoreDNS |
 | `starfleet` | Deployment `fetcher` | A client that looks up the missing name `nosuch` in a loop |
-| `starfleet` | Deployment `edge` and `probe` | An Envoy proxy and a web server that `fetcher` also calls |
+| `starfleet` | Deployments `edge` and `probe` | An Envoy proxy and a web server that `fetcher` also calls |
 
-`kubectl` already points at the playground cluster. Launch the playground now and keep it running while you read the parts:
+`kubectl` already points at the playground cluster. Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

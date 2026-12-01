@@ -1,17 +1,58 @@
 # Selecting And Reading DNS Logs
 
-Logging every query is simple, but it fills storage and hides the lines that matter. This part shows how to log only some answers, how to read a line for an audit and how to answer the two audit questions: which name failed and who asked for it.
+A query log that holds every lookup is easy to turn on, but it fills storage fast and hides the few lines that matter. For an audit of failed lookups, you only need the failures. The `log` plugin of CoreDNS can write only the answers you choose.
+
+On this page, you find the pod behind a failed lookup, then limit the log to failed lookups and check that the change works.
+
+## Reading a line for an audit
+
+An audit asks who did what, when, and with what result. A CoreDNS query line answers most of these questions:
+
+- **Who:** the `{remote}` field. For a query from a pod, it is the IP address of the pod.
+- **What:** the name and the record type.
+- **Result:** the response code.
+- **When:** the time of the line. `kubectl logs --timestamps` adds a timestamp to each line.
+
+The `fetcher` pod in your playground looks up the name `nosuch`, which does not exist. Read the first failed lookups, with timestamps:
+
+```sh
+kubectl -n kube-system logs -l k8s-app=kube-dns --tail=300 --timestamps | grep NXDOMAIN | head -n 3
+```
+
+Note the client address at the start of each line, after the timestamp, and the name that was asked for.
+
+## From an address to a pod
+
+A log line gives an IP address, not a pod name. To find the pod, you compare the address with the IP addresses of the pods in the cluster. `kubectl get pods -A -o wide` lists every pod with its IP address and its node:
+
+```sh
+kubectl get pods -A -o wide
+```
+
+Find the address from the log in the `IP` column. It belongs to the `fetcher` pod in the `starfleet` namespace. You can also read the address of that pod directly and keep it for later:
+
+```sh
+kubectl -n starfleet get pods -l app=fetcher -o jsonpath='{.items[0].status.podIP}'
+```
+
+If the label is different in your cluster, list the pods of the namespace first and use the name of the pod:
+
+```sh
+kubectl -n starfleet get pods -o wide
+```
+
+This lookup works only while the pod exists. When a pod is deleted, its address is free, and a later pod can get the same address. In a real cluster, a log collector adds the pod name to each line when it ships the line to a log store. By the time you look, the pod may already be gone. For a manual audit, always match both the address and the time.
 
 ## Selecting by response class
 
-The `log` plugin has a block form that accepts a `class` option. The option picks the response classes that are logged. The classes are:
+The `log` plugin also has a block form with a `class` option. The option chooses which kinds of answers CoreDNS writes. There are four classes:
 
-- `success`: answers with the code NOERROR.
-- `denial`: answers with NXDOMAIN or with NOERROR and no data.
-- `error`: all other response codes, such as SERVFAIL.
+- `success`: answers with the code `NOERROR`.
+- `denial`: answers with `NXDOMAIN`, and answers with `NOERROR` that hold no record (the name exists, but not with the asked record type).
+- `error`: all other response codes, such as `SERVFAIL` or `REFUSED`.
 - `all`: every answer. This is the default.
 
-The block form looks like this in a Corefile:
+In a Corefile, the block form looks like this:
 
 ```text
 log . {combined} {
@@ -19,68 +60,27 @@ log . {combined} {
 }
 ```
 
-The first argument is a name filter: `.` means every name, and a name such as `example.org` restricts logging to that zone. The second argument is the format. The word `{combined}` is a predefined format name, and the default format is used when you give none. With `class denial` only the failed name lookups remain in the log, which is what the audit in this module needs.
+The first argument is a name filter. `.` means every name, and a name such as `example.org` limits the log to that zone. The second argument is the format. `{combined}` is a predefined format name; without it, CoreDNS uses the default format. With `class denial`, only failed lookups stay in the log, which is what this audit needs.
 
-The log plugin only decides what is written. It does not change how CoreDNS answers.
+The `log` plugin only decides what CoreDNS writes. It never changes the answer that CoreDNS sends to the client.
 
-## Reading a line for an audit
-
-An audit asks who did what and when. A DNS line answers part of it:
-
-- Who: the `{remote}` field. For pod traffic it is the IP address of the pod. The pod itself is found by listing pods with their IP addresses, for example with `kubectl get pods -A -o wide`.
-- What: the name and the type.
-- Result: the response code.
-- When: the time stamp, which `kubectl logs --timestamps` adds to each line.
-
-A pod that is deleted gives its address back, and a later pod can receive the same address. For a long audit, match the address with the time of the line.
-
-## Combining with Kubernetes data
-
-A log line alone does not name a pod. The step from an IP address to a pod is a lookup in the cluster: `kubectl get pods -A -o wide` lists every pod with its IP address and node. In a real cluster you ship the DNS log lines to a log system and enrich them with the pod name there, because by the time you look, the pod may be gone.
-
-## Try it
-
-Narrow the log to failed lookups and find the pod that sends them. The pod `fetcher` sends the name `nosuch`.
-
-Check that `log` is enabled. Read the lines with time stamps and the first matching line:
-
-```sh
-kubectl -n kube-system logs -l k8s-app=kube-dns --tail=300 --timestamps | grep NXDOMAIN | head -n 3
-```
-
-Note the client address at the start of the line and the name that was asked for. Find which pod has that address:
-
-```sh
-kubectl get pods -A -o wide
-```
-
-Compare the address with the column for the pod IP. The pod `fetcher` in `starfleet` should match. You can also fetch its address directly. Save the value for later:
-
-```sh
-kubectl -n starfleet get pods -l app=fetcher -o jsonpath='{.items[0].status.podIP}'
-```
-
-If the label name differs in your cluster, list the pods first and use the name of the pod:
-
-```sh
-kubectl -n starfleet get pods -o wide
-```
-
-Now restrict logging to failures. Edit the Corefile and replace the plain `log` line with the block:
+Now limit the log in your playground. Open the ConfigMap again:
 
 ```sh
 kubectl -n kube-system edit configmap coredns
 ```
 
-Write the block exactly as shown in the section above, save the file and wait about two minutes. Then check that successful lookups no longer appear:
+Replace the plain `log` line with the block shown above, save the file and wait about two minutes for the reload. Then check that successful lookups no longer appear in the last minute of the log:
 
 ```sh
 kubectl -n kube-system logs -l k8s-app=kube-dns --since=60s | grep -c NOERROR
 ```
 
-The count of lines with NOERROR after the reload should be zero, apart from lines older than the reload. You can now name the name, the client and the response code of a failing query, and you can keep the log small. DNS is only one kind of traffic, and the audit of HTTP requests needs the log of the proxy that carries them.
+After the reload, the count should be zero. If the minute still includes lines from before the reload, run the command again a minute later.
+
+You can now name the failed name, the client and the response code of a query, and you can keep the log small. DNS is only one kind of traffic, though. Most requests in a cluster are HTTP requests, and those need the log of the proxy that carries them.
 
 ## Common pitfalls
 
 > [!WARNING]
-> `class denial` also logs answers with NOERROR and no data, so a name that exists without a record of the asked type shows up as a denial. A client address is not a pod name. Always match the address and the time before you blame a pod. If you replace `log` with the block form, remember to remove the old plain `log` line, because two entries log each query twice.
+> `class denial` also writes answers with `NOERROR` and no record, so a name that exists without a record of the asked type shows up as a denial. A client address is not a pod name: always match the address and the time before you blame a pod. When you switch to the block form, remove the old plain `log` line, or each query is logged twice.

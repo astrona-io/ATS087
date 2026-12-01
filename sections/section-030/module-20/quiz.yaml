@@ -1,0 +1,131 @@
+# Knowledge check for Auditing HTTP Traffic With Envoy Access Logs (section 030). Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-030-02
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: "Auditing Traffic with Logs"
+placement:
+  position: after
+  reading: sections/section-030/module-20/course-100-summary.md
+questions:
+  - id: ats087-030-q07
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain the Envoy default format"
+    source_readings:
+      - sections/section-030/module-20/course-010-envoy-access-logs-and-formats.md
+    prompt: "Why does the default Envoy access log not identify a client that connects directly?"
+    options:
+      - id: a
+        text: "Envoy never sees the client address."
+        explanation: "Not correct. Envoy knows the peer address and can log it."
+      - id: b
+        text: "Access logs only record failures."
+        explanation: "Not correct. Access logs record every request."
+      - id: c
+        text: "It prints the `X-Forwarded-For` header, which is empty when no proxy in front sets it."
+        explanation: "Correct. The default format has no field for the connected peer."
+      - id: d
+        text: "The client address is removed by CoreDNS."
+        explanation: "Not correct. CoreDNS plays no part in the HTTP path."
+    correct_option: c
+    explanation: "Correct. The default format has no field for the connected peer."
+
+  - id: ats087-030-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose the operator for the client address"
+    source_readings:
+      - sections/section-030/module-20/course-010-envoy-access-logs-and-formats.md
+    prompt: "Which operator gives the IP address of the connected client without its port?"
+    options:
+      - id: a
+        text: "`%RESPONSE_CODE%`"
+        explanation: "Not correct. This is the HTTP status."
+      - id: b
+        text: "`%REQ(:PATH)%`"
+        explanation: "Not correct. This is the request path."
+      - id: c
+        text: "`%DURATION%`"
+        explanation: "Not correct. This is the time of the request."
+      - id: d
+        text: "`%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%`"
+        explanation: "Correct. Downstream is the side that sends the request to the proxy."
+    correct_option: d
+    explanation: "Correct. Downstream is the side that sends the request to the proxy."
+
+  - id: ats087-030-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Write a JSON access log"
+    source_readings:
+      - sections/section-030/module-20/course-020-json-logs-for-an-audit.md
+    prompt: "Which setting makes the Envoy access logger write one JSON object per request?"
+    options:
+      - id: a
+        text: "`log_format` with a `json_format` map of field names to operators."
+        explanation: "Correct. Envoy writes the fields you list as JSON."
+      - id: b
+        text: "Setting `generate_request_id` to true."
+        explanation: "Not correct. This adds a request ID and does not change the log format."
+      - id: c
+        text: "Changing the name of the cluster to `json`."
+        explanation: "Not correct. Cluster names do not control the log."
+      - id: d
+        text: "Adding `random_sampling` to the access log."
+        explanation: "Not correct. This is a tracing setting."
+    correct_option: a
+    explanation: "Correct. Envoy writes the fields you list as JSON."
+
+  - id: ats087-030-q10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Apply an Envoy change"
+    source_readings:
+      - sections/section-030/module-20/course-020-json-logs-for-an-audit.md
+    prompt: "You changed the access log in the ConfigMap that holds the Envoy file. The log lines look the same. What do you do?"
+    options:
+      - id: a
+        text: "Delete the ConfigMap."
+        explanation: "Not correct. The proxy would then lose its configuration."
+      - id: b
+        text: "Restart the Deployment so that the pods read the new file."
+        explanation: "Correct. Envoy reads its configuration at start in this setup."
+      - id: c
+        text: "Wait, because the log format changes by itself after 24 hours."
+        explanation: "Not correct. The format does not change by itself."
+      - id: d
+        text: "Restart CoreDNS."
+        explanation: "Not correct. CoreDNS does not carry HTTP traffic."
+    correct_option: b
+    explanation: "Correct. Envoy reads its configuration at start in this setup."
+
+  - id: ats087-030-q21
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read Envoy response flags"
+    source_readings:
+      - sections/section-030/module-20/course-010-envoy-access-logs-and-formats.md
+    prompt: "An Envoy access log line shows the status 503 with the response flag `UF`. What does the flag tell you?"
+    options:
+      - id: a
+        text: "Envoy could not connect to the upstream host."
+        explanation: "Correct. `UF` means an upstream connection failure."
+      - id: b
+        text: "No route matched the request."
+        explanation: "Not correct. That is the flag `NR`."
+      - id: c
+        text: "The request completed without a problem."
+        explanation: "Not correct. A flag of `-` means that nothing went wrong."
+      - id: d
+        text: "Envoy answered with a direct response."
+        explanation: "Not correct. A direct response is a route action, not the flag `UF`."
+    correct_option: a
+    explanation: "Correct. `UF` means an upstream connection failure, while `UH` means no healthy upstream host."

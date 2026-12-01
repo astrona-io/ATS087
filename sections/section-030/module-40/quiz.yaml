@@ -1,0 +1,131 @@
+# Knowledge check for Analysing Logs And Correlating With Traces (section 030). Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-030-04
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: "Auditing Traffic with Logs"
+placement:
+  position: after
+  reading: sections/section-030/module-40/course-100-summary.md
+questions:
+  - id: ats087-030-n-07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Missing client address"
+    source_readings:
+      - sections/section-030/module-40/course-010-the-fields-of-an-access-log-line.md
+    prompt: "What does the default Envoy access log format NOT hold?"
+    options:
+      - id: a
+        text: "The address of the client connection"
+        explanation: "Correct. Add %DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT% to the format to record it."
+      - id: b
+        text: "The response code"
+        explanation: "Not correct."
+      - id: c
+        text: "The request path"
+        explanation: "Not correct."
+      - id: d
+        text: "The x-request-id header"
+        explanation: "Not correct."
+    correct_option: a
+    explanation: "Correct. Add %DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT% to the format to record it."
+
+  - id: ats087-030-n-08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Counting"
+    source_readings:
+      - sections/section-030/module-40/course-020-counting-and-grouping-log-lines.md
+    prompt: "Which pipeline counts log lines by response code?"
+    options:
+      - id: a
+        text: "grep -v | wc -w"
+        explanation: "Not correct."
+      - id: b
+        text: "awk to select the code, then sort | uniq -c"
+        explanation: "Correct. sort puts equal values next to each other and uniq -c counts them."
+      - id: c
+        text: "head | tail"
+        explanation: "Not correct."
+      - id: d
+        text: "tee | cat"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. sort puts equal values next to each other and uniq -c counts them."
+
+  - id: ats087-030-n-09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Request ID"
+    source_readings:
+      - sections/section-030/module-40/course-030-request-ids-and-trace-ids.md
+    prompt: "What is the main use of x-request-id in an audit?"
+    options:
+      - id: a
+        text: "Proving the identity of the client"
+        explanation: "Not correct."
+      - id: b
+        text: "Encrypting the request"
+        explanation: "Not correct."
+      - id: c
+        text: "Finding the lines of one request across logs"
+        explanation: "Correct. A client can send any value, so the ID is for searching, not for proof."
+      - id: d
+        text: "Setting the response code"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. A client can send any value, so the ID is for searching, not for proof."
+
+  - id: ats087-030-n-10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Audit report"
+    source_readings:
+      - sections/section-030/module-40/course-040-retention-privacy-and-the-audit-report.md
+    prompt: "Which statement belongs in an audit report?"
+    options:
+      - id: a
+        text: "The password of the client"
+        explanation: "Not correct."
+      - id: b
+        text: "The full Authorization headers"
+        explanation: "Not correct."
+      - id: c
+        text: "A guess of the missing lines"
+        explanation: "Not correct."
+      - id: d
+        text: "The time window and the source of the data"
+        explanation: "Correct. A report must state its window, source and limits so that it can be checked."
+    correct_option: d
+    explanation: "Correct. A report must state its window, source and limits so that it can be checked."
+
+  - id: ats087-030-q22
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Count log lines by response code"
+    source_readings:
+      - sections/section-030/module-40/course-020-counting-and-grouping-log-lines.md
+    prompt: "You count denied requests in a default Envoy text log. Why match the pattern `\" 403 ` instead of `403`?"
+    options:
+      - id: a
+        text: "Because `403` also matches byte counts and IDs that contain 403."
+        explanation: "Correct. The quote and the spaces anchor the match to the response code field."
+      - id: b
+        text: "Because `grep` cannot match numbers without quotes."
+        explanation: "Not correct. `grep` matches any text."
+      - id: c
+        text: "Because Envoy writes the status as a JSON string."
+        explanation: "Not correct. This is the default text format, not JSON."
+      - id: d
+        text: "Because `--tail` removes lines without quotes."
+        explanation: "Not correct. `--tail` only limits the number of lines."
+    correct_option: a
+    explanation: "Correct. The response code follows the closing quote of the request, so `\" 403 ` matches only that field."
