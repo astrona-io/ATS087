@@ -1,42 +1,33 @@
 # Troubleshooting End to End Network Performance with Tracing
 
-This section explains how to find where a request loses time. It covers spans and the trace context header, how proxies export spans to a tracing backend, how to read the nesting of a trace, how to search for slow traces and how sampling decides which requests are recorded.
+Picture a request that takes three seconds instead of thirty milliseconds. It passed through two proxies and a web server, and each of them says it did its job. Metrics tell you that requests are slow, but not which hop made them slow.
 
-Each module has a landing page, reading parts and a summary. The readings use a private playground for hands-on steps. Each module has one graded lab, and the section ends with a capstone lab and a knowledge check.
+Distributed tracing answers that question. Each hop records a span, which is the start time and duration of its work, and every span of one request shares a trace ID. A tracing backend such as Jaeger collects the spans and shows them as one trace, so you can see where the time went.
 
-## Modules
+Tracing is easy to switch on and easy to get wrong. A proxy that samples too little records nothing useful. An application that does not forward one header splits a trace in two. In this section, you learn how traces are built, carried and stored, and how to find the slow or broken hop.
 
-**Spans And Trace Context**
+## What you will learn
 
-- Define a span and a trace and name the fields of a span.
-- Read the four fields of a `traceparent` header.
-- Explain how a proxy joins or starts a trace.
-- Describe the path from Envoy through OTLP to Jaeger.
-- Query Jaeger for the spans of one trace ID.
+The section moves from a single trace to the whole tracing pipeline:
 
-**Finding Slow Hops And Sampling Traces**
+- **Spans And Trace Context.** What a span and a trace are, how the `traceparent` header carries the trace from one hop to the next, and how Envoy proxies send their spans to Jaeger.
+- **Finding Slow Hops And Sampling Traces.** How to compute the time each hop added, search for slow traces, and set how many requests a proxy records.
+- **OpenTelemetry Collector Pipelines.** How a collector receives, processes and exports spans, which processors a pipeline needs and in which order, and where head and tail sampling decide.
+- **Context Propagation Through Applications And Proxies.** Which headers carry the context, what an application must copy, how older formats clash with the standard, and how to find the hop where a trace breaks.
 
-- Compute the own time of a span.
-- Search a tracing backend for traces slower than a given duration.
-- Read the request path from the tags of a span.
-- Explain head-based sampling and change the sampling rate of an Envoy proxy.
+## How this section works
 
-**OpenTelemetry Collector Pipelines**
+Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.35, with Envoy proxies, a small web server and Jaeger already in place. Start it from the first page of the module and keep it running while you read, because every page has commands to try. The Jaeger web interface opens in a browser tab of the playground.
 
-- Explain what a collector does and what the OpenTelemetry Protocol (OTLP) is.
-- Read a collector configuration and name its receivers, processors, exporters, extensions and pipelines.
-- Explain the purpose and the order of the batch and memory limiter processors.
-- Tell head sampling and tail sampling apart.
-- Change a pipeline and restart the collector.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check.
 
-**Context Propagation Through Applications And Proxies**
+## By the end of this section
 
-- Read the fields of the `traceparent` header and explain `tracestate` and `baggage`.
-- Explain why an application must forward the context headers.
-- Name the B3 headers and say when two formats clash.
-- Explain the sampled flag and what happens when it is zero.
-- Find the hop where a trace breaks.
+You will be able to:
 
-## Labs and quiz
-
-The labs are marked UNTESTED: they passed static checks and have not been run. The tracing labs use `jq` on your machine. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+- read the four fields of a `traceparent` header and explain how a proxy joins or starts a trace;
+- query Jaeger for one trace by its ID and for traces slower than a given duration;
+- compute the own time of a span and name the hop that made a request slow;
+- change the sampling rate of an Envoy proxy and explain what a rate of zero hides;
+- read a collector configuration and put the memory limiter and batch processors in the right order;
+- find the hop where a trace breaks and say whether the cause is a missing header, a format clash or the sampled flag.

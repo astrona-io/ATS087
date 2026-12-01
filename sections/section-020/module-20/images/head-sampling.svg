@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Head-based sampling</title>
+  <desc id="desc">A request arrives at the edge proxy, which makes the sampling decision with random_sampling. A sampled request carries traceparent flags 01, and both edge and backend-proxy record a span. An unsampled request carries flags 00, and no proxy records a span.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 4; }
+    .info { fill: #e6effa; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .info { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 2; }
+    .dropline { fill: none; stroke: #c53030; stroke-width: 2; stroke-dasharray: 6 4; }
+    .spanline { fill: none; stroke: #2b6cb0; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .head { fill: #7b8494; }
+    .okhead { fill: #2f855a; }
+    .drophead { fill: #c53030; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="okarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="okhead" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="droparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="drophead" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <path class="line" d="M140 150 H188" marker-end="url(#arrow)"/>
+  <path class="okline" d="M370 130 L430 80 H478" marker-end="url(#okarrow)"/>
+  <path class="dropline" d="M370 170 L430 220 H478" marker-end="url(#droparrow)"/>
+  <rect class="box" x="20" y="128" width="120" height="44" rx="8"/>
+  <text x="80" y="155" text-anchor="middle">request</text>
+  <rect class="ask" x="190" y="122" width="180" height="56" rx="8"/>
+  <text class="mono" x="280" y="146" text-anchor="middle">edge</text>
+  <text class="mono" x="280" y="166" text-anchor="middle">random_sampling</text>
+  <text class="label" x="420" y="66" text-anchor="middle">flags 01</text>
+  <text class="label" x="420" y="246" text-anchor="middle">flags 00</text>
+  <rect class="ok" x="480" y="56" width="260" height="48" rx="8"/>
+  <text x="610" y="85" text-anchor="middle">sampled: span at every hop</text>
+  <rect class="drop" x="480" y="196" width="260" height="48" rx="8"/>
+  <text x="610" y="225" text-anchor="middle">not sampled: no span anywhere</text>
+  <text x="380" y="286" text-anchor="middle"><tspan class="mono">backend-proxy</tspan> follows the flag it receives</text>
+</svg>

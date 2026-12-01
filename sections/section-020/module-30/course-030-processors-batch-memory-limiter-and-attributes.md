@@ -1,10 +1,12 @@
 # Processors: Batch, Memory Limiter And Attributes
 
-Between the receiver and the exporter, processors change or hold the data. The order in the list is the order of execution, so a wrong order gives wrong results. This part explains three processors that most pipelines use.
+Between the receiver and the exporter, processors change the data or hold it for a while. The order in the list is the order in which they run, so a wrong order gives wrong results or a collector that runs out of memory.
 
-## batch
+On this page, you learn three kinds of processors that most pipelines use and the order they belong in. Then you add a batch processor to the Jaeger in your playground.
 
-The `batch` processor groups spans and sends them in larger sets. Sending one request for each span costs much more network and CPU than sending one request for 100 spans. The main fields are `send_batch_size`, the number of spans that triggers a send, and `timeout`, the longest time a span waits before the batch is sent anyway.
+## The batch processor
+
+The `batch` processor groups spans and sends them in larger sets. Sending one request for each span costs much more network and CPU than sending one request for 100 spans. Its two main fields are `send_batch_size`, the number of spans that triggers a send, and `timeout`, the longest time a span waits before the batch is sent anyway.
 
 ```yaml
 processors:
@@ -13,21 +15,23 @@ processors:
     timeout: 5s
 ```
 
-## memory_limiter
+With these values, the processor sends as soon as 512 spans are waiting, or after 5 seconds, whichever comes first.
 
-The `memory_limiter` processor protects the collector from running out of memory. When the memory use passes the limit, it refuses new data, and the senders must retry. It must be the first processor in the pipeline, so that data is refused before it uses more memory.
+## The memory limiter
 
-## attributes and resource
+The `memory_limiter` processor protects the collector from running out of memory. When memory use passes the limit, it refuses new data, and the senders must retry later. It must be the first processor in the pipeline, so that data is refused before it uses more memory.
 
-The `attributes` processor adds, changes or removes span attributes, for example to delete an attribute that holds a secret. The `resource` processor does the same for the resource attributes, such as adding `deployment.environment`.
+## The attributes and resource processors
+
+The `attributes` processor adds, changes or removes span attributes. A common use is to delete an attribute that holds a secret before it reaches storage. The `resource` processor does the same for resource attributes, for example to add `deployment.environment` to every span from a cluster.
 
 ## The order
 
-A usual order is `memory_limiter`, then processors that change data, then `batch` last. The batch must be last because it holds data, and every processor after it would work on delayed data.
+A usual order is `memory_limiter` first, then the processors that change data, then `batch` last. The batch processor belongs last because it holds data. Every processor after it would work on delayed data, and the memory limiter in front of it would no longer protect the spans that the batch is holding.
 
-## Try it
+## Adding a batch processor
 
-Save the change below as `jaeger-config-batch.yaml` after you read the whole file. It adds a `batch` processor to the ConfigMap of Jaeger. The file replaces the whole ConfigMap, so it repeats the original blocks:
+Now add a `batch` processor to Jaeger. The file below replaces the whole ConfigMap `jaeger-config`, so it repeats the original blocks and adds `processors` and one line in the pipeline. Read the whole file, then save it as `jaeger-config-batch.yaml`:
 
 ```yaml
 apiVersion: v1
@@ -79,16 +83,16 @@ Apply it:
 kubectl apply -f jaeger-config-batch.yaml
 ```
 
-Then restart Jaeger so that it reads the file, and wait for it:
+Jaeger read its configuration when it started, so restart it and wait for the new pod:
 
 ```sh
 kubectl -n monitoring rollout restart deployment/jaeger
 kubectl -n monitoring rollout status deployment/jaeger
 ```
 
-The in-memory store starts empty after the restart. New traces appear after a few seconds, because `caller` keeps sending requests, and with the batch processor they can appear up to 5 seconds later.
+The in-memory store starts empty after the restart. New traces appear after a few seconds, because `caller` keeps sending requests. With the batch processor, they can appear up to 5 seconds later than before.
 
-You now know how a pipeline changes the data. The last question in this module is which spans to keep when there are too many.
+You now know how a pipeline changes the data on its way. One question is still open: which spans to keep when there are too many to store.
 
 ## Common pitfalls
 

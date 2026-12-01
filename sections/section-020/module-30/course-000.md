@@ -1,26 +1,34 @@
 # OpenTelemetry Collector Pipelines
 
-Proxies and applications create spans, but something must receive them, change them and store them. The OpenTelemetry Collector is a program that does that: it receives telemetry, processes it in steps and exports it to a back end. This module explains the OTLP protocol, the structure of a collector configuration, the processors that change spans, and how sampling works inside a collector.
+Proxies and applications create spans, but something must receive them, change them and store them. The OpenTelemetry Collector is a program that does this work. It receives telemetry, processes it in steps and exports it to a backend, which is the system that stores the data and answers queries.
 
-Keep one sentence in mind: **a collector pipeline is a list of receivers, then processors in order, then exporters, for one kind of signal.**
+When you know how a collector is built, you can read any collector configuration, place a processor in the right order and decide where sampling should happen. Jaeger v2 is built on the OpenTelemetry Collector, so the Jaeger in your playground uses the same configuration language as any other collector.
 
-Jaeger v2 is built on the OpenTelemetry Collector, so the Jaeger in the playground uses the same configuration language. The module has four parts: the collector and OTLP, the configuration structure, the processors, and sampling in the collector.
+The rule to remember is this: a collector pipeline is a list of receivers, then processors in order, then exporters, for one kind of signal.
 
-## Learning objectives
+## What you will learn
 
-After this module you can:
+After this module, you can:
 
-- Explain what a collector does and what the OpenTelemetry Protocol (OTLP) is.
-- Read a collector configuration and name its receivers, processors, exporters, extensions and pipelines.
-- Explain the purpose and the order of the batch and memory limiter processors.
-- Tell head sampling and tail sampling apart.
-- Change a pipeline and restart the collector.
+- explain what a collector does and what the OpenTelemetry Protocol (OTLP) is;
+- read a collector configuration and name its receivers, processors, exporters, extensions and pipelines;
+- explain the purpose and the order of the batch and memory limiter processors;
+- tell head sampling and tail sampling apart;
+- change a pipeline and restart the collector.
+
+## How the module is laid out
+
+You start with **The Collector And OTLP**, which explains what a collector does and how spans reach it. **The Structure Of A Collector Configuration** then walks through the blocks of a configuration file and the pipelines that join them. **Processors: Batch, Memory Limiter And Attributes** shows the processors that most pipelines use and the order they need. **Sampling In The Collector** closes the module with the choice between deciding at the start of a trace and deciding at its end.
+
+Labs follow the parts they practise, so you can try each skill right away.
 
 ## Before you start
 
-You need the idea of a span and a trace. The module explains the collector from the start.
+You should know what a span and a trace are. A span records one unit of work with a start time and a duration, and all spans of one request share a trace ID. The collector itself is explained from the start.
 
-Your playground is a single-node kind cluster running Kubernetes 1.35.
+## Your playground
+
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.35. A client sends requests through two Envoy proxies to a web server, and both proxies send their spans to Jaeger. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
@@ -30,6 +38,8 @@ Your playground is a single-node kind cluster running Kubernetes 1.35.
 | `starfleet` | Deployment `probe` and Service `probe` (port 9898) | A small HTTP server (podinfo) with the paths `/status/{code}` and `/delay/{seconds}` |
 | `starfleet` | Deployment `caller` and Pod `shuttle` | `caller` sends requests through `edge` in a loop. `shuttle` has `curl` |
 
-`kubectl` already points at the playground cluster. Launch the playground now and keep it running while you read the parts:
+The Jaeger web interface also opens in a browser tab of the playground, on host port 26686 (`http://127.0.0.1:26686`).
+
+`kubectl` already points at the playground cluster. Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

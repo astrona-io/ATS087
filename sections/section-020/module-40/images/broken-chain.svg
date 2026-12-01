@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 250" width="780" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">A chain that splits into two traces</title>
+  <desc id="desc">The client sends a request with traceparent to service A, which is recorded in trace 1. Service A calls service B without copying the headers, so the call to B carries no context and starts trace 2. The two traces have no link.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 4; }
+    .info { fill: #e6effa; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .info { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 2; }
+    .dropline { fill: none; stroke: #c53030; stroke-width: 2; stroke-dasharray: 6 4; }
+    .spanline { fill: none; stroke: #2b6cb0; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .head { fill: #7b8494; }
+    .okhead { fill: #2f855a; }
+    .drophead { fill: #c53030; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="okarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="okhead" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="droparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="drophead" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <path class="okline" d="M130 80 H238" marker-end="url(#okarrow)"/>
+  <path class="dropline" d="M380 80 H518" marker-end="url(#droparrow)"/>
+  <rect class="box" x="20" y="58" width="110" height="44" rx="8"/>
+  <text x="75" y="85" text-anchor="middle">client</text>
+  <rect class="info" x="240" y="58" width="140" height="44" rx="8"/>
+  <text x="310" y="85" text-anchor="middle">service A</text>
+  <rect class="info" x="520" y="58" width="140" height="44" rx="8"/>
+  <text x="590" y="85" text-anchor="middle">service B</text>
+  <text class="label" x="184" y="50" text-anchor="middle">traceparent</text>
+  <text class="label" x="450" y="50" text-anchor="middle">no context</text>
+  <rect class="ok" x="20" y="140" width="360" height="40" rx="8"/>
+  <text x="200" y="165" text-anchor="middle">trace 1: client and A</text>
+  <rect class="drop" x="400" y="140" width="260" height="40" rx="8"/>
+  <text x="530" y="165" text-anchor="middle">trace 2: starts at B</text>
+  <text x="20" y="222">A must copy <tspan class="mono">traceparent</tspan> from the request it received to the request it sends</text>
+</svg>

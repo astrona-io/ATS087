@@ -1,36 +1,48 @@
 # Finding Slow Hops And Sampling Traces
 
-Users report that some requests are slow. Metrics can confirm that the latency is high, but a trace shows which hop is responsible. A tracing system also has a cost, because recording every request uses CPU, network and storage. Sampling reduces that cost by recording only some requests, and a wrong sampling setting can leave you with no trace of the slow request you need. This module shows how to find a slow request in a tracing backend and how to control sampling.
+Users report that some requests are slow. Metrics can confirm that latency is high, but only a trace shows which hop is responsible. To use traces this way, you must read the timing of nested spans correctly, and you must search a backend that holds thousands of traces.
 
-Keep one sentence in mind: **the slow hop is the span whose own time, its duration minus the duration of its children, is large, and a trace exists only if the request was sampled.**
+Tracing also has a cost. Recording every request uses CPU, network and storage. Sampling lowers that cost by recording only some requests. But a wrong sampling setting can leave you with no trace of the slow request you need.
 
-The module has two parts. The first part explains how to read the timing of nested spans and how to search for slow traces. The second part explains sampling, where the decision is made and what happens when it is set to zero.
+The rule to remember is this: the slow hop is the span whose own time is large, that is, its duration minus the durations of its children. And a trace exists only if the request was sampled.
 
-## Learning objectives
+## What you will learn
 
-After this module you can:
+After this module, you can:
 
-- Compute the own time of a span from its duration and the durations of its children.
-- Search a tracing backend for traces slower than a given duration.
-- Read the request path and status from the tags of a span.
-- Explain head-based sampling and the meaning of a sampling percentage.
-- Change the sampling rate of an Envoy proxy and say why the pods must restart.
+- compute the own time of a span from its duration and the durations of its children;
+- search a tracing backend for traces that are slower than a given duration;
+- read the request path and the status code from the tags of a span;
+- explain head-based sampling and what a sampling percentage means;
+- change the sampling rate of an Envoy proxy and explain why the pods must restart.
+
+## How the module is laid out
+
+You start with **Locating Latency In A Trace**, which explains how to read the timing of nested spans and how to search for slow traces. **Sampling Traces** then explains where the sampling decision is made, how Envoy sets it and what happens when the rate is zero.
+
+A lab follows the parts, so you can practise the skill right away.
 
 ## Before you start
 
-You need the trace and span model and the `traceparent` header. The playground commands use `jq`, a tool that filters JSON, on your own machine.
+You should know what a span and a trace are. A span records one unit of work with a start time and a duration, and all spans of one request share a trace ID. You should also know that the `traceparent` header carries the trace ID from one hop to the next.
 
-Your playground is a single-node kind cluster running Kubernetes 1.35. A client pod sends requests with different delays through two Envoy proxies to a web server.
+Some commands use `jq` on your own machine. `jq` is a command-line tool that filters JSON.
+
+## Your playground
+
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.35. A client pod sends requests with different delays through two Envoy proxies to a web server. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
-| `monitoring` | Deployment `jaeger` | The tracing backend with the query API on port 16686 |
-| `starfleet` | Deployment `edge` | The first Envoy proxy, with the sampling setting |
-| `starfleet` | Deployment `backend-proxy` | The second Envoy proxy |
-| `starfleet` | Deployment `probe` | A web server with the paths `/delay/{seconds}` and `/status/{code}` |
-| `starfleet` | Pod `caller` | Sends requests to `/status/200`, `/delay/1` and `/delay/3` in a loop |
-| `starfleet` | Pod `shuttle` | A client pod with `curl` |
+| `monitoring` | `jaeger` Deployment | The tracing backend, with the query API and web interface on port 16686 |
+| `starfleet` | `edge` Deployment | The first Envoy proxy, which holds the sampling setting |
+| `starfleet` | `backend-proxy` Deployment | The second Envoy proxy |
+| `starfleet` | `probe` Deployment | A web server with the paths `/delay/{seconds}` and `/status/{code}` |
+| `starfleet` | `caller` pod | Sends requests to `/status/200`, `/delay/1` and `/delay/3` in a loop |
+| `starfleet` | `shuttle` pod | A client pod with `curl` |
 
-`kubectl` already points at the playground cluster. Launch the playground now and keep it running while you read the parts:
+The Jaeger web interface also opens in a browser tab of the playground, on host port 26686 (`http://127.0.0.1:26686`).
+
+`kubectl` already points at the playground cluster. Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

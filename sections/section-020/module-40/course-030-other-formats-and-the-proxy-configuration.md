@@ -1,18 +1,22 @@
 # Other Formats And The Proxy Configuration
 
-`traceparent` is the standard, but older systems use other headers. A trace breaks when two services in a chain use different formats and neither reads the other. This part names the common formats and shows where a proxy is told which one to use.
+`traceparent` is the standard, but older systems use other headers. A trace breaks when two services in a chain use different formats and neither one reads the other. Each side then starts a trace of its own, even though both forward context correctly.
 
-## B3
+On this page, you learn the most common older format, how OpenTelemetry handles several formats at once, and where a proxy is told how to trace. Then you read the tracing block of a proxy in your playground.
 
-B3 is the format that Zipkin defined. It has a multi-header form: `X-B3-TraceId`, `X-B3-SpanId`, `X-B3-ParentSpanId` and `X-B3-Sampled`. It also has a single-header form, `b3`, with the value `{TraceId}-{SpanId}-{SamplingState}`. Older instrumented services and some meshes still use it.
+## The B3 format
+
+B3 is the format that Zipkin, an older open-source tracing system, defined. It has a multi-header form with four headers: `X-B3-TraceId`, `X-B3-SpanId`, `X-B3-ParentSpanId` and `X-B3-Sampled`. It also has a single-header form, `b3`, with the value `{TraceId}-{SpanId}-{SamplingState}`. Older instrumented services and some service meshes still use it.
 
 ## Propagators
 
-In OpenTelemetry, a propagator is the component that reads and writes the context in one format. An SDK can use several at once. The environment variable `OTEL_PROPAGATORS` lists them, for example `tracecontext,baggage` or `tracecontext,baggage,b3`. When a service reads several formats, it can bridge two parts of a system that use different ones.
+In OpenTelemetry, a propagator is the component that reads and writes the context in one format. A software development kit (SDK) can use several propagators at once. The environment variable `OTEL_PROPAGATORS` lists them, for example `tracecontext,baggage` or `tracecontext,baggage,b3`.
 
-## Proxy configuration
+A service that reads several formats can bridge two parts of a system that use different ones. So when an older B3 service and a newer `traceparent` service must share traces, the service between them is the place to add both propagators.
 
-Envoy has a `tracing` block in its HTTP connection manager. It names a provider, such as the OpenTelemetry provider that sends spans to a collector, and sets the share of requests to sample:
+## The tracing block of Envoy
+
+Envoy has a `tracing` block in its HTTP connection manager, the Envoy filter that handles HTTP traffic. The block names a provider, such as the OpenTelemetry provider that sends spans to a collector, and sets the share of requests to sample:
 
 ```yaml
 tracing:
@@ -22,11 +26,9 @@ tracing:
     name: envoy.tracers.opentelemetry
 ```
 
-In Istio, the `Telemetry` resource of the API group `telemetry.istio.io` selects the provider and the sampling percentage with the fields `tracing`, `providers` and `randomSamplingPercentage`.
+In Istio, the `Telemetry` resource of the API group `telemetry.istio.io` does the same job. Its fields `tracing`, `providers` and `randomSamplingPercentage` select the provider and the sampling percentage.
 
-## Try it
-
-Read the tracing block of the proxy in the playground:
+Now read the tracing block of the proxies in the playground:
 
 ```sh
 kubectl -n starfleet get configmap -o yaml | grep -n -A8 'tracing:'
@@ -34,7 +36,7 @@ kubectl -n starfleet get configmap -o yaml | grep -n -A8 'tracing:'
 
 Find `random_sampling` and the `provider`. The value of `random_sampling` is the percentage of requests that the proxy samples when the request has no sampling flag of its own.
 
-You now know the formats and where the proxy decides. The last part puts this to use when a trace is incomplete.
+You now know the formats a trace can travel in and where the proxy makes its tracing decision. What remains is a method for the day a trace comes back incomplete.
 
 ## Common pitfalls
 

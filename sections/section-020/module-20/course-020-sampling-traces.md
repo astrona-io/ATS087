@@ -1,64 +1,75 @@
 # Sampling Traces
 
-A busy cluster can handle thousands of requests per second. Storing a trace for each one costs more than most teams want to pay. Sampling is the decision to record only a fraction of the requests. This part explains where the decision is made, how it is configured in Envoy and what you lose when the fraction is too small.
+A busy cluster can handle thousands of requests per second. Storing a trace for each one costs more than most teams want to pay. Sampling is the decision to record only a part of the requests.
+
+On this page, you learn where that decision is made, how Envoy sets it and what you lose when the rate is too low. Then you read and change the sampling rate of the `edge` proxy in the playground.
 
 ## Head-based sampling
 
-In head-based sampling the decision is made when the trace starts, at the first service, and it is passed to the other services in the sampled flag of the `traceparent` header. A trace is then either recorded completely or not at all, which avoids traces with missing spans. The cost is that the decision is made before the outcome is known, so a slow or failed request has the same chance of being dropped as a fast one.
+In head-based sampling, the first service makes the decision when the trace starts. It passes the decision to the other services in the sampled flag of the `traceparent` header. So a trace is either recorded completely or not at all, and there are no traces with missing spans.
 
-The alternative is tail-based sampling, where a collector waits for the whole trace and then decides, for example to keep every trace with an error. It needs a component that holds the spans until the trace ends. This module uses head-based sampling only.
+The cost is that the decision comes before the outcome is known. A slow or failed request has the same chance of being dropped as a fast one.
+
+The other approach is tail-based sampling. Here, a collector waits for the whole trace and then decides, for example to keep every trace that has an error. It needs a component that holds the spans until the trace ends. The examples on this page use head-based sampling only.
+
+![Diagram: the edge proxy makes the sampling decision and writes it into the sampled flag of traceparent; backend-proxy follows the flag, so a sampled request is recorded at both hops and an unsampled request is recorded at none](images/head-sampling.svg)
+
+The drawing shows that only the first proxy decides. Every later hop follows the flag it receives.
 
 ## Choosing a rate
 
-The right rate depends on the request volume and on what you need to find. A service with ten requests per second and a rate of 10 percent gives one trace per second, which is plenty for common paths. The same rate on a path that runs once a day gives a trace only on one day in ten. Rare and important paths therefore need a higher rate, or a rule that always samples them, which a head-based sampler at one proxy cannot do for a single path without extra routing rules.
+The right rate depends on the number of requests and on what you need to find. Take a service with ten requests per second and a rate of 10 percent. It gives one trace per second, which is plenty for common paths. The same rate on a path that runs once a day gives a trace on only one day in ten.
 
-A practical rule is to estimate how many traces you need per hour to see a problem, divide by the request rate, and set the percentage from that result.
+So rare and important paths need a higher rate. In Envoy, a route can carry its own tracing settings, so you can raise the rate for one route without raising it for all traffic.
+
+A practical way to pick a rate is this: estimate how many traces you need per hour to see a problem, divide that by the number of requests per hour, and set the percentage from the result.
 
 ## Sampling in Envoy
 
-Envoy keeps the sampling setting in the route configuration of the HTTP connection manager. The fields are in the tracing section: `random_sampling` is the percentage of requests that are traced, and its value `100` records every request while `0` records none. The field `client_sampling` and the field `overall_sampling` have their own meaning for requests that carry a sampling decision from the client, so the examples in this module set only `random_sampling`.
+Envoy keeps the sampling setting in the tracing section of the HTTP connection manager, the Envoy filter that handles HTTP traffic. The field `random_sampling` is the percentage of requests that Envoy traces. The value `100` records every request, and `0` records none.
 
-A related setting is `generate_request_id`. Envoy uses a request ID header to attach a trace decision to the request, so the proxy that starts a trace needs it enabled.
+Two other fields, `client_sampling` and `overall_sampling`, have their own meaning for requests that carry a sampling decision from the client. The examples on this page set only `random_sampling`.
 
-Envoy reads this configuration at start. Changing a ConfigMap that holds it does not change a running proxy. The pods must be restarted, which for a Deployment is `kubectl rollout restart`.
+A related setting is `generate_request_id`. Envoy stores its trace decision in a request ID header, so the proxy that starts a trace needs this setting turned on.
 
-## Sampling and the cost of tracing
+Envoy reads this configuration only when it starts. Changing the ConfigMap that holds it does not change a running proxy. You must restart the pods, which for a Deployment is `kubectl rollout restart`.
 
-Tracing has three costs. The proxy spends CPU to build spans and memory to batch them. The network carries the exported spans to the backend. The backend spends storage and memory to keep them, and an in-memory store has a fixed limit after which it drops the oldest traces. Sampling lowers all three at once, because an unsampled request creates no spans to build, send or store.
+## The cost of tracing and of a low rate
 
-The usual practice is a low rate in production and a high rate while you investigate a fault. Because the rate is a static setting in this playground, each change needs a restart, which briefly interrupts the pods of the proxy.
+Tracing has three costs. The proxy spends CPU to build spans and memory to batch them. The network carries the spans to the backend. The backend spends storage and memory to keep them, and an in-memory store drops the oldest traces when it reaches its limit. Sampling lowers all three costs at once, because an unsampled request creates no spans at all.
 
-## What a low rate costs
+The usual practice is a low rate in production and a high rate while you investigate a fault. In this playground the rate is a static setting, so each change needs a restart. The restart briefly interrupts the proxy pods.
 
-With a rate of 1 percent, one request in a hundred has a trace. A fault that happens on 0.1 percent of requests has one trace in a hundred thousand requests, so you can wait a long time for an example. A rate of 0 percent means that there are no new traces at all. A search then returns only old traces or nothing, and it looks the same as a tracing backend that is broken.
+A low rate has a price. With a rate of 1 percent, one request in a hundred has a trace. A fault that happens on 0.1 percent of requests then shows up in one trace per hundred thousand requests, so you may wait a long time for an example. With a rate of 0 percent, there are no new traces at all. A search then returns only old traces or nothing, which looks the same as a broken tracing backend.
 
-When tracing seems to be missing, check in this order: is the backend up, does the proxy export to it, and is the sampling above zero.
+When traces seem to be missing, check in this order: is the backend up, does the proxy export to it, and is the sampling rate above zero.
 
-## Try it
+## Reading and changing the rate
 
-The capstone of this section uses the same fault, so read the current value now.
-
-Show the sampling value of the edge proxy:
+Now look at the sampling rate of the `edge` proxy. Its Envoy configuration is in the ConfigMap `edge-envoy`:
 
 ```sh
 kubectl -n starfleet get configmap edge-envoy -o yaml | grep -n -B2 -A3 random_sampling
 ```
 
-The percentage is in the field `value` under `random_sampling`. Check how many traces `edge` has now:
+The percentage is in the field `value` under `random_sampling`. Next, count the traces that `edge` sent in the last five minutes:
 
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s -G http://jaeger.monitoring.svc.cluster.local:16686/api/traces \
-  --data-urlencode 'service=edge' --data-urlencode 'lookback=5m' --data-urlencode 'limit=200' \
-  | jq '.data | length'
+since="$(python3 -c 'import datetime as d; print((d.datetime.now(d.timezone.utc) - d.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
+until="$(python3 -c 'import datetime as d; print(d.datetime.now(d.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
+kubectl -n starfleet exec shuttle -- curl -s -G http://jaeger.monitoring.svc.cluster.local:16686/api/v3/traces \
+  --data-urlencode 'query.serviceName=edge' --data-urlencode 'query.searchDepth=200' \
+  --data-urlencode "query.startTimeMin=$since" --data-urlencode "query.startTimeMax=$until" \
+  | jq '[.result.resourceSpans[].scopeSpans[].spans[].traceId] | unique | length'
 ```
 
-Wait one minute and run the same command again. If the number grew, the proxy is sampling. To change the value, edit the ConfigMap:
+Wait one minute and run the same command again. If the number grew, the proxy is sampling. To change the rate, edit the ConfigMap:
 
 ```sh
 kubectl -n starfleet edit configmap edge-envoy
 ```
 
-Change the `value` of `random_sampling` and save. Then restart the proxy so that it reads the file:
+Change the `value` of `random_sampling` and save. Then restart the proxy, so that Envoy reads the new configuration:
 
 ```sh
 kubectl -n starfleet rollout restart deployment edge
@@ -70,15 +81,19 @@ Wait for the rollout to finish before you send requests:
 kubectl -n starfleet rollout status deployment edge
 ```
 
-Run the count of traces again after a minute and compare it with the first value. You now control how many requests become traces. Together with the search by duration, this is the whole method for finding slow hops: sample enough, search by duration, read the nesting and subtract the child.
+After a minute, count the traces again and compare the number with the first one. You now control how many requests become traces.
 
-Sampling also affects the numbers you derive from traces. A count of traces is a count of sampled requests, so to estimate the real request count you divide by the sampling fraction. For rates and error ratios, use metrics, which count every request regardless of sampling. Traces explain individual requests, and metrics describe the whole population.
+## What sampling means for your numbers
 
-The sampled flag also reaches services that you do not control. If the application behind the proxy creates its own spans and honours the flag, it records exactly the traces the proxy sampled. If it ignores the flag, you can get spans in the backend without a matching proxy span, which shows as a trace with a missing root.
+Sampling also changes the numbers you take from traces. A count of traces is a count of sampled requests. To estimate the real number of requests, divide by the sampling fraction. For request rates and error ratios, use metrics, which count every request. Traces explain single requests, while metrics describe all of them.
 
-Finally, remember that sampling is a decision of the first service only. The second proxy in this playground sets its own `random_sampling` too, but a request that arrives with a sampled flag is normally continued, so the setting of the first proxy decides the result for the whole path.
+The sampled flag also reaches services that you do not control. If the application behind the proxy creates its own spans and follows the flag, it records the same traces that the proxy sampled. If it ignores the flag, the backend can get application spans without a matching proxy span. These show up as traces with a missing root span.
+
+Remember that only the first service makes the sampling decision. The second proxy in this playground has its own `random_sampling` setting too. But a request that arrives with a sampled flag is normally continued, so the setting of the first proxy decides the result for the whole path.
+
+With this, you have the whole method for finding a slow hop: sample enough requests, search by duration, read the nesting of the spans and subtract the child.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Editing the ConfigMap is not enough, because Envoy reads the file only at start. A rollout restart is required. Do not set the rate to 100 percent on a production system without checking the load on the proxy and on the backend. A rate of 0 hides every fault from tracing, so never leave it at 0 after a test.
+> Editing the ConfigMap is not enough, because Envoy reads its configuration only at start. A rollout restart is required. Do not set the rate to 100 percent on a production system before you check the load on the proxy and on the backend. A rate of 0 hides every fault from tracing, so never leave it at 0 after a test.

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 280" width="780" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">Head sampling and tail sampling</title>
+  <desc id="desc">Head sampling: the first proxy decides when the request starts, before the result is known, so a failed request is dropped as often as a good one. Tail sampling: the collector holds all spans of a trace until decision_wait ends, then keeps errors and slow traces.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 4; }
+    .info { fill: #e6effa; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .info { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 2; }
+    .dropline { fill: none; stroke: #c53030; stroke-width: 2; stroke-dasharray: 6 4; }
+    .spanline { fill: none; stroke: #2b6cb0; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .head { fill: #7b8494; }
+    .okhead { fill: #2f855a; }
+    .drophead { fill: #c53030; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="okarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="okhead" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="droparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="drophead" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <text class="strong" x="20" y="40">head sampling</text>
+  <rect class="ask" x="20" y="56" width="200" height="48" rx="8"/>
+  <text class="mono" x="120" y="85" text-anchor="middle">random_sampling</text>
+  <path class="okline" d="M220 72 H290" marker-end="url(#okarrow)"/>
+  <path class="dropline" d="M220 92 L250 120 H290" marker-end="url(#droparrow)"/>
+  <rect class="ok" x="292" y="50" width="200" height="40" rx="8"/>
+  <text x="392" y="75" text-anchor="middle">kept, any result</text>
+  <rect class="drop" x="292" y="102" width="200" height="40" rx="8"/>
+  <text x="392" y="127" text-anchor="middle">dropped, even errors</text>
+  <text x="510" y="85">decides at the start,</text>
+  <text x="510" y="107">before the result is known</text>
+  <text class="strong" x="20" y="178">tail sampling</text>
+  <rect class="ask" x="20" y="194" width="200" height="48" rx="8"/>
+  <text class="mono" x="120" y="223" text-anchor="middle">tail_sampling</text>
+  <path class="okline" d="M220 218 H290" marker-end="url(#okarrow)"/>
+  <rect class="ok" x="292" y="198" width="200" height="40" rx="8"/>
+  <text x="392" y="223" text-anchor="middle">errors and slow traces</text>
+  <text x="510" y="212">waits for <tspan class="mono">decision_wait</tspan>,</text>
+  <text x="510" y="234">needs the whole trace</text>
+</svg>

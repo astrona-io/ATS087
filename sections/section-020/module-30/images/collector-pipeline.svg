@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 260" width="780" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">A collector pipeline</title>
+  <desc id="desc">The edge and backend-proxy Envoy proxies send spans over OTLP on port 4317 to the collector. Inside the collector, the traces pipeline passes them from the otlp receiver through processors in order to the exporter, which writes them to storage. Extensions such as jaeger_query run beside the pipeline.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 4; }
+    .info { fill: #e6effa; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .info { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 2; }
+    .dropline { fill: none; stroke: #c53030; stroke-width: 2; stroke-dasharray: 6 4; }
+    .spanline { fill: none; stroke: #2b6cb0; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .head { fill: #7b8494; }
+    .okhead { fill: #2f855a; }
+    .drophead { fill: #c53030; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="okarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="okhead" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="droparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="drophead" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="230" y="24" width="536" height="134" rx="10"/>
+  <text class="strong" x="246" y="48">collector: pipeline <tspan class="mono">traces</tspan></text>
+  <path class="spanline" d="M140 70 L244 100" marker-end="url(#arrow)"/>
+  <path class="spanline" d="M140 150 L244 122" marker-end="url(#arrow)"/>
+  <path class="okline" d="M356 110 H398" marker-end="url(#okarrow)"/>
+  <path class="okline" d="M520 110 H562" marker-end="url(#okarrow)"/>
+  <path class="line" d="M670 132 V188" marker-end="url(#arrow)"/>
+  <rect class="info" x="20" y="48" width="120" height="44" rx="8"/>
+  <text class="mono" x="80" y="75" text-anchor="middle">edge</text>
+  <rect class="info" x="20" y="128" width="120" height="44" rx="8"/>
+  <text class="mono" x="80" y="155" text-anchor="middle">backend-proxy</text>
+  <text class="label" x="150" y="200">spans, OTLP 4317</text>
+  <rect class="ask" x="246" y="88" width="110" height="44" rx="8"/>
+  <text class="mono" x="301" y="115" text-anchor="middle">receivers</text>
+  <rect class="ask" x="400" y="88" width="120" height="44" rx="8"/>
+  <text class="mono" x="460" y="115" text-anchor="middle">processors</text>
+  <rect class="ask" x="564" y="88" width="186" height="44" rx="8"/>
+  <text class="mono" x="657" y="115" text-anchor="middle">exporters</text>
+  <rect class="ok" x="590" y="190" width="160" height="44" rx="8"/>
+  <text x="670" y="217" text-anchor="middle">storage</text>
+  <text x="300" y="240">extensions run beside the pipeline</text>
+</svg>
