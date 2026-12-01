@@ -165,7 +165,7 @@ spec:
         command:
         - sh
         - -c
-        - "while true; do curl -s -o /dev/null -m 2 http://nosuch/; curl -s -o /dev/null http://edge.starfleet-087-030-02-01.svc.cluster.local:8080/; sleep 3; done"
+        - "while true; do curl -s -o /dev/null -m 2 http://nosuch/; curl -s -o /dev/null -m 3 http://edge.starfleet-087-030-02-01.svc.cluster.local:8080/; sleep 3; done"
 ---
 apiVersion: v1
 kind: Pod
@@ -181,4 +181,4 @@ spec:
     command:
     - sh
     - -c
-    - "while true; do curl -s -o /dev/null http://edge.starfleet-087-030-02-01.svc.cluster.local:8080/admin; sleep 4; done"
+    - "while true; do curl -s -o /dev/null -m 3 http://edge.starfleet-087-030-02-01.svc.cluster.local:8080/admin; sleep 4; done"

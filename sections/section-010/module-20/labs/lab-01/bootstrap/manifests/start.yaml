@@ -262,7 +262,7 @@ spec:
         command:
         - sh
         - -c
-        - "while true; do curl -s -o /dev/null http://files.starfleet-087-010-02-01.svc.cluster.local/blob; curl -s -o /dev/null -m 2 http://nosuch/; sleep 2; done"
+        - "while true; do curl -s -o /dev/null -m 5 http://files.starfleet-087-010-02-01.svc.cluster.local/blob; curl -s -o /dev/null -m 2 http://nosuch/; sleep 2; done"
 ---
 apiVersion: v1
 kind: Pod
