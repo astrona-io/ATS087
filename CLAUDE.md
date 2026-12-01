@@ -235,8 +235,7 @@ own and never set `examScope`. In short:
 
 - **Own namespaces.** Name each namespace `<role>-087-<section>-<module>-<lab>`
   from the lab's `metadata.name`: `ats-087-lab-010-01-01` uses
-  `starfleet-087-010-01-01` and `monitoring-087-010-01-01`. A section
-  capstone `ats-087-lab-010-cap` uses `starfleet-087-010-cap`. Never a bare
+  `starfleet-087-010-01-01` and `monitoring-087-010-01-01`. Never a bare
   `starfleet`, `outpost` or `monitoring` in a lab. Playgrounds keep the plain
   names that the course pages use.
 - **Keep the context guard; no hardcoded cluster.** Every script and helper
@@ -385,10 +384,9 @@ identities from ATS015.
 ### Playground and graded lab scope
 
 Each module has one private, ungraded playground (`module-N0/playground/`) and
-graded labs (`module-N0/labs/lab-NN/`). Each section ends with a capstone lab
-in `section-0N0/capstone/labs/lab-01` (`ats-087-lab-<section>-cap`).
-Capstones are an approved exception to the lab limits: they may have more
-than 5 outcomes or need more than 20 minutes, and stay as they are. Register
+graded labs (`module-N0/labs/lab-NN/`). The course has no section capstones:
+every graded skill has its own module lab in the module that teaches it, and
+every lab keeps to the lab limits (at most 5 outcomes, at most 20 minutes). Register
 each graded task, its launch entry and its solution directly after the reading
 it practises. Use context guards and bounded waits; node commands may target
 only this environment's containers.
@@ -428,7 +426,7 @@ These public banks are practice material, not secure or official exam questions.
 ### Lab metadata and naming
 
 - Playground: `ats-087-playground-<section>-<module>`.
-- Lab: `ats-087-lab-<section>-<module>-<lab>`, capstone `ats-087-lab-<section>-cap`.
+- Lab: `ats-087-lab-<section>-<module>-<lab>`.
   The names keep their original numbers (`ats-087-lab-010-01-01` lives in
   `module-10`).
 - Repository: `ssh://git@github.com/astrona-io/ATS087.git`.

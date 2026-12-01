@@ -20,7 +20,7 @@ After this module, you can:
 
 You start with **Locating Latency In A Trace**, which explains how to read the timing of nested spans and how to search for slow traces. **Sampling Traces** then explains where the sampling decision is made, how Envoy sets it and what happens when the rate is zero.
 
-A lab follows the parts, so you can practise the skill right away.
+Two labs follow the parts, so you can practise the skills right away.
 
 ## Before you start
 

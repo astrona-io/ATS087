@@ -128,6 +128,38 @@ modules:
     title: Alert On DNS Failures With A Prometheus Rule — Solution
     path: sections/section-010/module-20/labs/lab-01/solution.md
   - type: reading
+    title: Record The Receive Rate Of Each Pod — Task
+    path: sections/section-010/module-20/labs/lab-02/question.md
+  - type: lab
+    title: Record The Receive Rate Of Each Pod
+    path: sections/section-010/module-20/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 20m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - Prometheus has loaded the recording rule pod:network_receive_bytes:rate1m and the rule is healthy
+    - The recorded metric holds a series for the fetcher pod
+    - The report names the busiest receiver read from the recorded metric
+    - The saved node query returns the receive drop rate per network device
+    tags:
+    - ckne
+    - observability
+    - prometheus
+    - promql
+    - recording-rules
+    - alerting
+    resources:
+    - name: Prometheus querying
+      url: https://prometheus.io/docs/prometheus/latest/querying/basics/
+    - name: Prometheus alerting rules
+      url: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
+    - name: CoreDNS prometheus plugin
+      url: https://coredns.io/plugins/metrics/
+  - type: reading
+    title: Record The Receive Rate Of Each Pod — Solution
+    path: sections/section-010/module-20/labs/lab-02/solution.md
+  - type: reading
     title: Summary
     path: sections/section-010/module-20/course-100-summary.md
   - type: quiz
@@ -237,37 +269,6 @@ modules:
     path: sections/section-010/module-40/quiz.yaml
     question_count: 5
     pass_score: 70
-  - type: reading
-    title: Network Health Metrics Capstone — Task
-    path: sections/section-010/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Network Health Metrics Capstone
-    path: sections/section-010/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: observability
-    task_kind: build
-    learning_goals:
-    - Prometheus has loaded the recording rule pod:network_receive_bytes:rate1m and the rule is healthy
-    - The recorded metric holds a series for the fetcher pod
-    - The report names the busiest receiver read from the recorded metric
-    tags:
-    - ckne
-    - observability
-    - prometheus
-    - promql
-    - recording-rules
-    - alerting
-    resources:
-    - name: Prometheus querying
-      url: https://prometheus.io/docs/prometheus/latest/querying/basics/
-    - name: Prometheus alerting rules
-      url: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
-    - name: CoreDNS prometheus plugin
-      url: https://coredns.io/plugins/metrics/
-  - type: reading
-    title: Network Health Metrics Capstone — Solution
-    path: sections/section-010/capstone/labs/lab-01/solution.md
 - id: module-020
   title: Troubleshooting End to End Network Performance with Tracing
   description: Explains spans, trace context and Jaeger, how to find the slow hop of a request and how
@@ -365,6 +366,37 @@ modules:
   - type: reading
     title: Find The Slowest Request In Jaeger — Solution
     path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Restore Missing Traces At The Gateway — Task
+    path: sections/section-020/module-20/labs/lab-02/question.md
+  - type: lab
+    title: Restore Missing Traces At The Gateway
+    path: sections/section-020/module-20/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 20m
+    topic: observability
+    task_kind: troubleshooting
+    learning_goals:
+    - The edge proxy configuration samples all requests
+    - The edge Deployment is available with the new configuration
+    - A new request without a trace header creates a trace in Jaeger
+    tags:
+    - ckne
+    - observability
+    - tracing
+    - sampling
+    - envoy
+    - jaeger
+    resources:
+    - name: W3C Trace Context
+      url: https://www.w3.org/TR/trace-context/
+    - name: Jaeger documentation
+      url: https://www.jaegertracing.io/docs/latest/
+    - name: Envoy tracing
+      url: https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/observability/tracing
+  - type: reading
+    title: Restore Missing Traces At The Gateway — Solution
+    path: sections/section-020/module-20/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-020/module-20/course-100-summary.md
@@ -475,37 +507,6 @@ modules:
     path: sections/section-020/module-40/quiz.yaml
     question_count: 5
     pass_score: 70
-  - type: reading
-    title: Restore Missing Traces At The Gateway — Task
-    path: sections/section-020/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Restore Missing Traces At The Gateway
-    path: sections/section-020/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: observability
-    task_kind: build
-    learning_goals:
-    - The edge proxy configuration samples all requests
-    - The edge Deployment is available with the new configuration
-    - A new request without a trace header creates a trace in Jaeger
-    tags:
-    - ckne
-    - observability
-    - tracing
-    - sampling
-    - envoy
-    - jaeger
-    resources:
-    - name: W3C Trace Context
-      url: https://www.w3.org/TR/trace-context/
-    - name: Jaeger documentation
-      url: https://www.jaegertracing.io/docs/latest/
-    - name: Envoy tracing
-      url: https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/observability/tracing
-  - type: reading
-    title: Restore Missing Traces At The Gateway — Solution
-    path: sections/section-020/capstone/labs/lab-01/solution.md
 - id: module-030
   title: Auditing Traffic with Logs
   description: Explains how to audit traffic with CoreDNS query logs and Envoy access logs, including
@@ -555,6 +556,34 @@ modules:
   - type: reading
     title: Enable And Read CoreDNS Query Logs — Solution
     path: sections/section-030/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Log Only Failed DNS Lookups — Task
+    path: sections/section-030/module-10/labs/lab-02/question.md
+  - type: lab
+    title: Log Only Failed DNS Lookups
+    path: sections/section-030/module-10/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - The Corefile logs only denied DNS answers
+    - The CoreDNS logs show NXDOMAIN answers for the client that is reported
+    - The report names the pod IP that gets the NXDOMAIN answers
+    tags:
+    - ckne
+    - observability
+    - logging
+    - coredns
+    - audit
+    resources:
+    - name: CoreDNS log plugin
+      url: https://coredns.io/plugins/log/
+    - name: Kubernetes DNS for Services and Pods
+      url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
+  - type: reading
+    title: Log Only Failed DNS Lookups — Solution
+    path: sections/section-030/module-10/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-030/module-10/course-100-summary.md
@@ -760,37 +789,6 @@ modules:
     path: sections/section-030/module-50/quiz.yaml
     question_count: 7
     pass_score: 70
-  - type: reading
-    title: Traffic Audit Capstone — Task
-    path: sections/section-030/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Traffic Audit Capstone
-    path: sections/section-030/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: observability
-    task_kind: build
-    learning_goals:
-    - The Corefile logs only denied DNS answers
-    - The CoreDNS logs show NXDOMAIN answers for the client that is reported
-    - The edge proxy writes JSON access logs that contain the client address of denied requests
-    tags:
-    - ckne
-    - observability
-    - logging
-    - coredns
-    - envoy
-    - audit
-    resources:
-    - name: CoreDNS log plugin
-      url: https://coredns.io/plugins/log/
-    - name: Envoy access logging
-      url: https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage
-    - name: Kubernetes DNS for Services and Pods
-      url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
-  - type: reading
-    title: Traffic Audit Capstone — Solution
-    path: sections/section-030/capstone/labs/lab-01/solution.md
   - type: quiz
     title: 'Final Knowledge Check: Observability'
     path: sections/final-domain-quiz.yaml
