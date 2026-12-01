@@ -26,7 +26,7 @@ You should know pods, Deployments, ConfigMaps and `kubectl logs`. A ConfigMap is
 
 ## Your playground
 
-Your playground is a single-node `kind` cluster that runs Kubernetes v1.35. CoreDNS runs in `kube-system` and does not log queries yet. The cluster already runs these workloads:
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.37. CoreDNS runs in `kube-system` and does not log queries yet. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

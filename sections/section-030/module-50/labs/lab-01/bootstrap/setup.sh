@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Cilium 1.20.4 with Hubble, Hubble Relay and Hubble UI, but without
+# Installs Cilium 1.20.5 with Hubble, Hubble Relay and Hubble UI, but without
 # Hubble metrics, then starts the vault server and three clients. One client
 # keeps calling a port the vault-ingress NetworkPolicy does not allow.
 # Cilium needs a rootful container engine: it mounts the BPF filesystem.
@@ -10,7 +10,7 @@ if [[ "$(kubectl config current-context)" != "$context" ]]; then
   exit 1
 fi
 lab_directory="$(cd "$(dirname "$0")/.." && pwd)"
-helm upgrade --install cilium cilium --repo https://helm.cilium.io --version 1.20.4 \
+helm upgrade --install cilium cilium --repo https://helm.cilium.io --version 1.20.5 \
   --namespace kube-system \
   --set operator.replicas=1 \
   --set ipam.mode=kubernetes \

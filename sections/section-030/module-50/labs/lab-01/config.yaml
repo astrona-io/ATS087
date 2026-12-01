@@ -9,14 +9,14 @@ metadata:
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     networking:
       disableDefaultCNI: true
     preloadImages:
-    - quay.io/cilium/cilium:v1.20.4
-    - quay.io/cilium/operator-generic:v1.20.4
-    - quay.io/cilium/cilium-envoy:v1.39.5-1792733054-8c73b2816bc8239e27f1fd53b271884688137459
-    - quay.io/cilium/hubble-relay:v1.20.4
+    - quay.io/cilium/cilium:v1.20.5
+    - quay.io/cilium/operator-generic:v1.20.5
+    - quay.io/cilium/cilium-envoy:v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359
+    - quay.io/cilium/hubble-relay:v1.20.5
     - quay.io/cilium/hubble-ui:v0.13.6
     - quay.io/cilium/hubble-ui-backend:v0.13.6
     - ghcr.io/stefanprodan/podinfo:6.15.0

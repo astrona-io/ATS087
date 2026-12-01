@@ -72,7 +72,7 @@ Quote the port. A ConfigMap value must be a string, and an unquoted `9797` is a 
 Hubble metrics are off by default. The Helm value `hubble.metrics.enabled` lists the metrics to turn on. `--reuse-values` keeps every value of the first install and changes only this one:
 
 ```sh
-helm upgrade cilium cilium --repo https://helm.cilium.io --version 1.20.4 \
+helm upgrade cilium cilium --repo https://helm.cilium.io --version 1.20.5 \
   --namespace kube-system \
   --reuse-values \
   --set hubble.metrics.enabled="{drop,flow}" \

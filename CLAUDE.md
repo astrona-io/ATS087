@@ -321,9 +321,10 @@ domain (ATS084). Here CoreDNS appears only for its metrics and its query log.
 
 ### Environments
 
-Every environment is a kind cluster running Kubernetes 1.35 with plain
-manifests. The CKNE exam environment runs a newer Kubernetes version; check
-before bumping the node image.
+Every environment is a kind cluster running Kubernetes 1.37 with plain
+manifests, on `kindest/node:v1.37.0` pinned by digest (the default image of
+kind v0.33.0, which CI uses). Keep the node image on the Kubernetes minor
+version the CKNE exam runs, and bump it in every lab and playground at once.
 
 - Section 010: Prometheus 3.15.1 with node-exporter 1.12.1 and cAdvisor
   scraping, single node, kindnet.
@@ -331,10 +332,12 @@ before bumping the node image.
   6.15.0, single node, kindnet.
 - Section 030, modules 10–40: CoreDNS plus an Envoy proxy with an access log,
   single node, kindnet.
-- Section 030, Hubble module: Cilium 1.20.4 installed with Helm as the
+- Section 030, Hubble module: Cilium 1.20.5 installed with Helm as the
   network plugin (`disableDefaultCNI`), one worker, Hubble Relay, Hubble UI
   and Hubble metrics. It needs Docker or rootful Podman, because Cilium
-  mounts the BPF filesystem on each node.
+  mounts the BPF filesystem on each node. Cilium 1.20 lists Kubernetes
+  1.33 to 1.36 as tested; 1.37 first appears in the 1.21 requirements. Move
+  to Cilium 1.21 when it is released.
 
 Labs grade either live behaviour or a ConfigMap that the student writes and
 the grader compares with live values. The tracing labs use `jq` and

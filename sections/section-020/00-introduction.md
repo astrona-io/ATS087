@@ -17,7 +17,7 @@ The section moves from a single trace to the whole tracing pipeline:
 
 ## How this section works
 
-Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.35, with Envoy proxies, a small web server and Jaeger already in place. Start it from the first page of the module and keep it running while you read, because every page has commands to try. The Jaeger web interface opens in a browser tab of the playground.
+Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.37, with Envoy proxies, a small web server and Jaeger already in place. Start it from the first page of the module and keep it running while you read, because every page has commands to try. The Jaeger web interface opens in a browser tab of the playground.
 
 When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check.
 

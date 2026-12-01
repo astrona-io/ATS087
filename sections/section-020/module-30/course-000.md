@@ -28,7 +28,7 @@ You should know what a span and a trace are. A span records one unit of work wit
 
 ## Your playground
 
-Your playground is a single-node `kind` cluster that runs Kubernetes v1.35. A client sends requests through two Envoy proxies to a web server, and both proxies send their spans to Jaeger. The cluster already runs these workloads:
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.37. A client sends requests through two Envoy proxies to a web server, and both proxies send their spans to Jaeger. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

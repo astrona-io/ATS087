@@ -26,7 +26,7 @@ You should know pods, Deployments and `kubectl logs`. A DaemonSet is a workload 
 
 ## Your playground
 
-Your playground is a single-node `kind` cluster that runs Kubernetes v1.35:
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.37:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

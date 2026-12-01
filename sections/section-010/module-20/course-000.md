@@ -28,7 +28,7 @@ You should know how to turn a counter into a rate with `rate()` and how to group
 
 ## Your playground
 
-Your playground is a `kind` cluster that runs Kubernetes v1.35 on a single node. Prometheus scrapes the CoreDNS pods in `kube-system` on port 9153. The cluster already runs these workloads:
+Your playground is a `kind` cluster that runs Kubernetes v1.37 on a single node. Prometheus scrapes the CoreDNS pods in `kube-system` on port 9153. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

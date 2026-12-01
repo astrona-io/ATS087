@@ -27,7 +27,7 @@ You should know pods, Services, NetworkPolicies, Helm and `kubectl exec`. A Netw
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker node that runs Kubernetes v1.35. Cilium 1.20.4 is its network plugin, installed with Helm, with Hubble, Hubble Relay, Hubble UI and Hubble metrics turned on. Cilium needs a container engine that runs as root, because the agent mounts the BPF file system. The cluster already runs these workloads:
+Your playground is a `kind` cluster with one control-plane node and one worker node that runs Kubernetes v1.37. Cilium 1.20.5 is its network plugin, installed with Helm, with Hubble, Hubble Relay, Hubble UI and Hubble metrics turned on. Cilium needs a container engine that runs as root, because the agent mounts the BPF file system. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

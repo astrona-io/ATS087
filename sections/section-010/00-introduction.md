@@ -17,7 +17,7 @@ The section moves from one counter to an alert that reaches the right person:
 
 ## How this section works
 
-Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.35 with Prometheus already installed. Start it from the first page of the module and keep it running while you read, because every page has queries to try.
+Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.37 with Prometheus already installed. Start it from the first page of the module and keep it running while you read, because every page has queries to try.
 
 When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check, and the section ends with a capstone lab that combines the skills.
 

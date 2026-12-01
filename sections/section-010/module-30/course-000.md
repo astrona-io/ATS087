@@ -28,7 +28,7 @@ You should be able to write a PromQL query with `rate()` and `sum by`. Each part
 
 ## Your playground
 
-Your playground is a `kind` cluster that runs Kubernetes v1.35 on a single node. The cluster already runs these workloads:
+Your playground is a `kind` cluster that runs Kubernetes v1.37 on a single node. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

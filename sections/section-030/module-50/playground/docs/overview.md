@@ -1,6 +1,6 @@
 # Overview: Auditing Network Flows With Hubble (Playground)
 
-This is a playground, not a lab. It starts a fresh kind cluster (Kubernetes v1.35.0) with one control-plane node and one worker node, installs Cilium 1.20.4 as the network plugin, starts the example workloads and waits. There is no task, no `astrona submit` and no pass or fail.
+This is a playground, not a lab. It starts a fresh kind cluster (Kubernetes v1.37.0) with one control-plane node and one worker node, installs Cilium 1.20.5 as the network plugin, starts the example workloads and waits. There is no task, no `astrona submit` and no pass or fail.
 
 Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
 

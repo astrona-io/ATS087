@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Cilium 1.20.4 with Hubble, Hubble Relay, Hubble UI and Hubble
+# Installs Cilium 1.20.5 with Hubble, Hubble Relay, Hubble UI and Hubble
 # metrics, then creates Prometheus and the example workloads.
 # Cilium needs a rootful container engine: it mounts the BPF filesystem.
 set -euo pipefail
@@ -9,7 +9,7 @@ if [[ "$(kubectl config current-context)" != "$context" ]]; then
   exit 1
 fi
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
-helm upgrade --install cilium cilium --repo https://helm.cilium.io --version 1.20.4 \
+helm upgrade --install cilium cilium --repo https://helm.cilium.io --version 1.20.5 \
   --namespace kube-system \
   --set operator.replicas=1 \
   --set ipam.mode=kubernetes \

@@ -30,7 +30,7 @@ Some commands use `jq` on your own machine. `jq` is a command-line tool that fil
 
 ## Your playground
 
-Your playground is a single-node `kind` cluster that runs Kubernetes v1.35. A client pod sends requests with different delays through two Envoy proxies to a web server. The cluster already runs these workloads:
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.37. A client pod sends requests with different delays through two Envoy proxies to a web server. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

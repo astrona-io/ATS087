@@ -26,7 +26,7 @@ You should know pods, Deployments, ConfigMaps and `kubectl logs`. A ConfigMap is
 
 ## Your playground
 
-Your playground is a single-node `kind` cluster that runs Kubernetes v1.35. One Envoy proxy sits in front of a web server, and two clients send requests to it:
+Your playground is a single-node `kind` cluster that runs Kubernetes v1.37. One Envoy proxy sits in front of a web server, and two clients send requests to it:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

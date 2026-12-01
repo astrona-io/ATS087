@@ -29,7 +29,7 @@ You should know the Kubernetes basics: pods, Deployments, Services, namespaces a
 
 ## Your playground
 
-Your playground is a `kind` cluster that runs Kubernetes v1.35 on a single node. Prometheus runs in the `monitoring` namespace, and node-exporter runs next to it. The cluster already runs these workloads:
+Your playground is a `kind` cluster that runs Kubernetes v1.37 on a single node. Prometheus runs in the `monitoring` namespace, and node-exporter runs next to it. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
