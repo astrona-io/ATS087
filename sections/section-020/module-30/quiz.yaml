@@ -1,0 +1,154 @@
+# Knowledge check for section 020, module 30. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-020-03
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-30
+  title: "OpenTelemetry Collector Pipelines"
+placement:
+  position: after
+  reading: sections/section-020/module-30/course-100-summary.md
+questions:
+  - id: ats087-020-n-01
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the OTLP ports"
+    source_readings:
+      - sections/section-020/module-30/course-010-the-collector-and-otlp.md
+    prompt: "Which ports does OTLP use by default?"
+    options:
+      - id: a
+        text: "4317 for HTTP and 4318 for gRPC"
+        explanation: "Not correct."
+      - id: b
+        text: "4317 for gRPC and 4318 for HTTP"
+        explanation: "Correct. OTLP uses 4317 for gRPC and 4318 for HTTP."
+      - id: c
+        text: "16686 for gRPC and 14250 for HTTP"
+        explanation: "Not correct."
+      - id: d
+        text: "9090 for gRPC and 9093 for HTTP"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. OTLP uses 4317 for gRPC and 4318 for HTTP."
+
+  - id: ats087-020-n-02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read the configuration"
+    source_readings:
+      - sections/section-020/module-30/course-020-the-structure-of-a-collector-configuration.md
+    prompt: "What turns a defined processor on in a collector?"
+    options:
+      - id: a
+        text: "Defining it under processors"
+        explanation: "Not correct."
+      - id: b
+        text: "Restarting the Service"
+        explanation: "Not correct."
+      - id: c
+        text: "Listing it in a pipeline under service.pipelines"
+        explanation: "Correct. A component that is not in a pipeline does not run."
+      - id: d
+        text: "Naming it in the receivers block"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. A component that is not in a pipeline does not run."
+
+  - id: ats087-020-n-03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Pipeline flow"
+    source_readings:
+      - sections/section-020/module-30/course-020-the-structure-of-a-collector-configuration.md
+    prompt: "In which order does data flow through a pipeline?"
+    options:
+      - id: a
+        text: "Exporters, then processors, then receivers"
+        explanation: "Not correct."
+      - id: b
+        text: "Processors, then receivers, then exporters"
+        explanation: "Not correct."
+      - id: c
+        text: "All components in parallel"
+        explanation: "Not correct."
+      - id: d
+        text: "Receivers, then processors in the listed order, then exporters"
+        explanation: "Correct. Data enters at the receivers and leaves at the exporters."
+    correct_option: d
+    explanation: "Correct. Data enters at the receivers and leaves at the exporters."
+
+  - id: ats087-020-n-04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Order of processors"
+    source_readings:
+      - sections/section-020/module-30/course-030-processors-batch-memory-limiter-and-attributes.md
+    prompt: "Where should the memory_limiter processor be in a pipeline?"
+    options:
+      - id: a
+        text: "First"
+        explanation: "Correct. It must refuse data before other processors use more memory. Batch goes last."
+      - id: b
+        text: "Last"
+        explanation: "Not correct."
+      - id: c
+        text: "After batch"
+        explanation: "Not correct."
+      - id: d
+        text: "Anywhere, the order has no effect"
+        explanation: "Not correct."
+    correct_option: a
+    explanation: "Correct. It must refuse data before other processors use more memory. Batch goes last."
+
+  - id: ats087-020-n-05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Purpose of batch"
+    source_readings:
+      - sections/section-020/module-30/course-030-processors-batch-memory-limiter-and-attributes.md
+    prompt: "What does the batch processor do?"
+    options:
+      - id: a
+        text: "It drops spans of slow requests"
+        explanation: "Not correct."
+      - id: b
+        text: "It groups spans and sends them in larger sets"
+        explanation: "Correct. Batching lowers the cost of sending. send_batch_size and timeout control it."
+      - id: c
+        text: "It adds the trace ID to each span"
+        explanation: "Not correct."
+      - id: d
+        text: "It encrypts spans"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. Batching lowers the cost of sending. send_batch_size and timeout control it."
+
+  - id: ats087-020-n-06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Tail sampling"
+    source_readings:
+      - sections/section-020/module-30/course-040-sampling-in-the-collector.md
+    prompt: "What does tail sampling need that head sampling does not?"
+    options:
+      - id: a
+        text: "A trace ID in the log"
+        explanation: "Not correct."
+      - id: b
+        text: "A second Jaeger"
+        explanation: "Not correct."
+      - id: c
+        text: "All spans of a trace in one place until the decision"
+        explanation: "Correct. Tail sampling decides after the whole trace arrived, so it holds the spans in memory."
+      - id: d
+        text: "A sampled flag of 00"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. Tail sampling decides after the whole trace arrived, so it holds the spans in memory."

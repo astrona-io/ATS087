@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-rules
+  namespace: monitoring-087-010-04-01
+data:
+  starfleet.yml: |
+    groups:
+    - name: starfleet-baseline
+      rules:
+      - record: job:up:count
+        expr: count by (job) (up)
+    - name: dns-latency
+      rules:
+      - alert: DnsSlowAnswers
+        expr: histogram_quantile(0.95, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 2m
+        labels:
+          severity: page

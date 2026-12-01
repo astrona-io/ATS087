@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-lab-030-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - envoyproxy/envoy:v1.39.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+bootstrap:
+  init:
+  - name: create-example-workloads
+    description: "Single-node kind cluster with the `probe` web server, the `edge` Envoy proxy and the `fetcher` client in `starfleet-087-030-02-01`, and the `drifter` client in `outpost-087-030-02-01`."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: json-log-has-client
+    description: "The edge proxy writes one JSON object per request, and the denied requests show the client address without the port and the status 403"
+    type: file
+    source: validation/validate-json-log-has-client.sh
+    points: 1
+  - name: client-ip-recorded
+    description: "The ConfigMap access-audit holds the pod IP address of the client that edge denies"
+    type: file
+    source: validation/validate-client-ip-recorded.sh
+    points: 1
+  - name: path-and-status-recorded
+    description: "The ConfigMap access-audit holds the path and the response code of the denied requests"
+    type: file
+    source: validation/validate-path-and-status-recorded.sh
+    points: 1

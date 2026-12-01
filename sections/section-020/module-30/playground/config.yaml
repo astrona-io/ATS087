@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# OpenTelemetry Collector Pipelines (PLAYGROUND). Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-playground-020-03
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - envoyproxy/envoy:v1.39.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - jaegertracing/jaeger:2.22.0
+  portForwards:
+  - name: jaeger
+    resource: svc/jaeger
+    namespace: monitoring
+    hostPort: 26686
+    targetPort: 16686
+    scheme: http
+    description: Jaeger UI, the web page that searches and shows traces
+tabs:
+- name: jaeger
+  title: Jaeger UI
+  type: browser
+  portForward: jaeger
+  path: /
+bootstrap:
+  init:
+  - name: create-example-workloads
+    description: "Single-node kind cluster with Jaeger in `monitoring` and the example workloads in `starfleet`: the Envoy proxies `edge` and `backend-proxy`, the `probe` HTTP server, the `caller` client that sends requests in a loop, and the `shuttle` pod with curl."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Collecting Logs From Nodes And Pods (PLAYGROUND). Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-playground-030-03
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - envoyproxy/envoy:v1.39.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+bootstrap:
+  init:
+  - name: create-example-workloads
+    description: "Single-node kind cluster with CoreDNS in `kube-system` and the example workloads: the Envoy proxy `edge` and the HTTP server `probe` in `starfleet`, the `fetcher` client in `starfleet`, and the pod `drifter` in `outpost` that requests `/admin`."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

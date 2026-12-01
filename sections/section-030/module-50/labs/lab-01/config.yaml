@@ -1,0 +1,76 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-lab-030-05-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    networking:
+      disableDefaultCNI: true
+    preloadImages:
+    - quay.io/cilium/cilium:v1.21.0-pre.4
+    - quay.io/cilium/operator-generic:v1.21.0-pre.4
+    - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+    - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+    - quay.io/cilium/hubble-ui:v0.13.6
+    - quay.io/cilium/hubble-ui-backend:v0.13.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: install-cilium-and-workloads
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: dropped-source
+    description: The ConfigMap flow-audit in starfleet-087-030-05-01 names the pod whose traffic to vault is dropped, as namespace/pod in the key source-pod
+    type: file
+    source: validation/validate-dropped-source.sh
+    points: 1
+  - name: drop-details
+    description: The ConfigMap flow-audit records the destination port of the dropped flows in destination-port and the Hubble drop reason in drop-reason
+    type: file
+    source: validation/validate-drop-details.sh
+    points: 1
+  - name: drop-metrics
+    description: Hubble metrics drop and flow are enabled, the hubble-metrics Service exists, and the Cilium agents export hubble_flows_processed_total and hubble_drop_total with reason POLICY_DENIED
+    type: file
+    source: validation/validate-drop-metrics.sh
+    points: 1

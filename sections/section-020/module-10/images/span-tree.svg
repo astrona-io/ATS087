@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">The spans of one request</title>
+  <desc id="desc">One trace with trace ID 4bf92f35... has two spans. The edge span is the root and covers the whole request. The backend span is its child and starts a little later and ends a little earlier. Inside the backend span, most of the time is spent waiting for the probe application, which creates no span of its own.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 4; }
+    .info { fill: #e6effa; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .info { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 2; }
+    .dropline { fill: none; stroke: #c53030; stroke-width: 2; stroke-dasharray: 6 4; }
+    .spanline { fill: none; stroke: #2b6cb0; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .head { fill: #7b8494; }
+    .okhead { fill: #2f855a; }
+    .drophead { fill: #c53030; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="okarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="okhead" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="droparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="drophead" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <text class="label" x="40" y="30">trace ID</text>
+  <text class="mono" x="120" y="30">4bf92f3577b34da6a3ce929d0e0e4736</text>
+  <path class="line" d="M140 60 V240"/>
+  <path class="line" d="M680 60 V240"/>
+  <text class="label" x="140" y="54" text-anchor="middle">start</text>
+  <text class="label" x="680" y="54" text-anchor="middle">end</text>
+  <text class="strong" x="40" y="98">root</text>
+  <rect class="info" x="140" y="76" width="540" height="36" rx="6"/>
+  <text class="mono" x="156" y="99">edge</text>
+  <text x="664" y="99" text-anchor="end">whole request</text>
+  <text class="strong" x="40" y="150">child</text>
+  <rect class="info" x="170" y="128" width="490" height="36" rx="6"/>
+  <text class="mono" x="186" y="151">backend</text>
+  <text x="644" y="151" text-anchor="end">forwarded request</text>
+  <rect class="box" x="200" y="180" width="440" height="36" rx="6"/>
+  <text x="216" y="203">waiting for</text>
+  <text class="mono" x="300" y="203">probe</text>
+  <text x="624" y="203" text-anchor="end">no span of its own</text>
+</svg>

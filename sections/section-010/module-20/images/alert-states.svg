@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 290" width="840" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">Alert states in Prometheus</title>
+  <desc id="desc">An alerting rule starts inactive. When the expression returns a series the alert becomes pending. If the condition stays true for the for duration the alert becomes firing; if the condition stops earlier it goes back to inactive. A firing alert returns to inactive when the expression returns nothing.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .sep { stroke: #d5dae1; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="40" y="90" width="180" height="60" rx="8"/>
+  <text class="code" x="130" y="125" text-anchor="middle">inactive</text>
+  <rect class="ask" x="330" y="90" width="180" height="60" rx="8"/>
+  <text class="code" x="420" y="125" text-anchor="middle">pending</text>
+  <rect class="drop" x="620" y="90" width="180" height="60" rx="8"/>
+  <text class="code" x="710" y="125" text-anchor="middle">firing</text>
+
+  <path class="line" d="M220 110 H326" marker-end="url(#arrow)"/>
+  <text x="273" y="80" text-anchor="middle">expr returns</text>
+  <text x="273" y="98" text-anchor="middle">a series</text>
+  <path class="line" d="M510 110 H616" marker-end="url(#arrow)"/>
+  <text x="563" y="80" text-anchor="middle">true for the</text>
+  <text x="563" y="98" text-anchor="middle"><tspan class="code">for</tspan> duration</text>
+
+  <path class="line" d="M420 150 C 420 190, 140 190, 130 154" marker-end="url(#arrow)"/>
+  <text x="290" y="202" text-anchor="middle">condition stops before <tspan class="code">for</tspan> ends</text>
+  <path class="line" d="M710 150 C 710 270, 130 270, 130 154" marker-end="url(#arrow)"/>
+  <text x="560" y="262" text-anchor="middle">expr returns nothing</text>
+
+  <text class="label" x="40" y="40">Only <tspan class="code">firing</tspan> alerts go to Alertmanager. Both pending and firing appear in <tspan class="code">ALERTS</tspan>.</text>
+</svg>

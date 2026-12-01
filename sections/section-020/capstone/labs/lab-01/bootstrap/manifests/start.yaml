@@ -1,18 +1,18 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: monitoring
+  name: monitoring-087-020-cap
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-087-020-cap
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: jaeger-config
-  namespace: monitoring
+  namespace: monitoring-087-020-cap
 data:
   config.yaml: |
     extensions:
@@ -49,7 +49,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: jaeger
-  namespace: monitoring
+  namespace: monitoring-087-020-cap
 spec:
   replicas: 1
   selector:
@@ -82,7 +82,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: jaeger
-  namespace: monitoring
+  namespace: monitoring-087-020-cap
 spec:
   selector:
     app: jaeger
@@ -98,7 +98,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: probe
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 spec:
   replicas: 1
   selector:
@@ -123,7 +123,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: probe
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 spec:
   selector:
     app: probe
@@ -135,7 +135,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: backend-proxy-envoy
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 data:
   envoy.yaml: |
     static_resources:
@@ -194,7 +194,7 @@ data:
             - endpoint:
                 address:
                   socket_address:
-                    address: probe.starfleet.svc.cluster.local
+                    address: probe.starfleet-087-020-cap.svc.cluster.local
                     port_value: 9898
       - name: jaeger
         type: STRICT_DNS
@@ -211,14 +211,14 @@ data:
             - endpoint:
                 address:
                   socket_address:
-                    address: jaeger.monitoring.svc.cluster.local
+                    address: jaeger.monitoring-087-020-cap.svc.cluster.local
                     port_value: 4317
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend-proxy
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 spec:
   replicas: 1
   selector:
@@ -247,7 +247,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: backend-proxy
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 spec:
   selector:
     app: backend-proxy
@@ -259,7 +259,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: edge-envoy
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 data:
   envoy.yaml: |
     static_resources:
@@ -318,7 +318,7 @@ data:
             - endpoint:
                 address:
                   socket_address:
-                    address: backend-proxy.starfleet.svc.cluster.local
+                    address: backend-proxy.starfleet-087-020-cap.svc.cluster.local
                     port_value: 8080
       - name: jaeger
         type: STRICT_DNS
@@ -335,14 +335,14 @@ data:
             - endpoint:
                 address:
                   socket_address:
-                    address: jaeger.monitoring.svc.cluster.local
+                    address: jaeger.monitoring-087-020-cap.svc.cluster.local
                     port_value: 4317
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: edge
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 spec:
   replicas: 1
   selector:
@@ -371,7 +371,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: edge
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 spec:
   selector:
     app: edge
@@ -383,7 +383,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: caller
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
 spec:
   replicas: 1
   selector:
@@ -400,13 +400,13 @@ spec:
         command:
         - sh
         - -c
-        - "while true; do for path in /status/200 /delay/1 /delay/3; do curl -s -o /dev/null -m 10 http://edge.starfleet.svc.cluster.local:8080$path; sleep 3; done; done"
+        - "while true; do for path in /status/200 /delay/1 /delay/3; do curl -s -o /dev/null -m 10 http://edge.starfleet-087-020-cap.svc.cluster.local:8080$path; sleep 3; done; done"
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-087-020-cap
   labels:
     app: shuttle
 spec:

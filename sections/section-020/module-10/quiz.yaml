@@ -1,0 +1,154 @@
+# Knowledge check for section 020, module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-020-01
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-10
+  title: "Spans And Trace Context"
+placement:
+  position: after
+  reading: sections/section-020/module-10/course-100-summary.md
+questions:
+  - id: ats087-020-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Define a span and a trace"
+    source_readings:
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
+    prompt: "What do all spans of one request have in common?"
+    options:
+      - id: a
+        text: "They share one trace ID."
+        explanation: "Correct. The parent links form a tree under one trace ID."
+      - id: b
+        text: "They share one span ID."
+        explanation: "Not correct. Each span has its own span ID."
+      - id: c
+        text: "They are all created by the same service."
+        explanation: "Not correct. Each hop creates its own spans."
+      - id: d
+        text: "They all have the same duration."
+        explanation: "Not correct. Durations differ. Outer spans contain inner ones."
+    correct_option: a
+    explanation: "Correct. The parent links form a tree under one trace ID."
+
+  - id: ats087-020-q02
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Read the traceparent header"
+    source_readings:
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
+    prompt: "In `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`, which part is the trace ID?"
+    options:
+      - id: a
+        text: "`00f067aa0ba902b7`"
+        explanation: "Not correct. This is the parent span ID of 16 characters."
+      - id: b
+        text: "`4bf92f3577b34da6a3ce929d0e0e4736`"
+        explanation: "Correct. The second field has 32 hexadecimal characters and is the trace ID."
+      - id: c
+        text: "`01`"
+        explanation: "Not correct. These are the trace flags."
+      - id: d
+        text: "`00` at the start"
+        explanation: "Not correct. This is the version of the format."
+    correct_option: b
+    explanation: "Correct. The second field has 32 hexadecimal characters and is the trace ID."
+
+  - id: ats087-020-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain context propagation"
+    source_readings:
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
+    prompt: "A service receives a `traceparent` header and calls the next service without forwarding any trace header. What happens?"
+    options:
+      - id: a
+        text: "The next service reads the trace ID from shared memory."
+        explanation: "Not correct. Services do not share memory for trace context."
+      - id: b
+        text: "The backend repairs the link by matching timestamps."
+        explanation: "Not correct. Jaeger does not join traces by time."
+      - id: c
+        text: "The trace is split, because the next service starts a new trace."
+        explanation: "Correct. Context travels in the request, so a dropped header breaks the trace."
+      - id: d
+        text: "Nothing changes, because the trace ID is derived from the source address."
+        explanation: "Not correct. The trace ID is taken from the header."
+    correct_option: c
+    explanation: "Correct. Context travels in the request, so a dropped header breaks the trace."
+
+  - id: ats087-020-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the first span of a proxy"
+    source_readings:
+      - sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
+    prompt: "Why can a proxy span not show what the application did during the request?"
+    options:
+      - id: a
+        text: "Proxies never create spans."
+        explanation: "Not correct. Envoy creates spans for the requests it forwards."
+      - id: b
+        text: "Spans can only hold network time."
+        explanation: "Not correct. A span holds any unit of work."
+      - id: c
+        text: "The `traceparent` header cannot pass through a proxy."
+        explanation: "Not correct. A proxy forwards the header with its own span ID."
+      - id: d
+        text: "The proxy sees the request from outside, so it only measures the call as a whole."
+        explanation: "Correct. The application time is visible only as waiting inside the proxy span."
+    correct_option: d
+    explanation: "Correct. The application time is visible only as waiting inside the proxy span."
+
+  - id: ats087-020-q05
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the OTLP port"
+    source_readings:
+      - sections/section-020/module-10/course-020-exporting-and-querying-traces.md
+    prompt: "Over which port does Envoy export spans to Jaeger in this course using OTLP over gRPC?"
+    options:
+      - id: a
+        text: "4317"
+        explanation: "Correct. OTLP over gRPC uses port 4317."
+      - id: b
+        text: "16686"
+        explanation: "Not correct. This is the query API and web interface of Jaeger."
+      - id: c
+        text: "9153"
+        explanation: "Not correct. This is the CoreDNS metrics port."
+      - id: d
+        text: "9090"
+        explanation: "Not correct. This is the Prometheus port."
+    correct_option: a
+    explanation: "Correct. OTLP over gRPC uses port 4317."
+
+  - id: ats087-020-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read a trace from the Jaeger API"
+    source_readings:
+      - sections/section-020/module-10/course-020-exporting-and-querying-traces.md
+    prompt: "Which path returns the spans of the trace `4bf92f3577b34da6a3ce929d0e0e4736` from Jaeger?"
+    options:
+      - id: a
+        text: "`/api/services/4bf92f3577b34da6a3ce929d0e0e4736`"
+        explanation: "Not correct. The services path lists service names."
+      - id: b
+        text: "`/api/traces/4bf92f3577b34da6a3ce929d0e0e4736` on port 16686"
+        explanation: "Correct. The query API returns one trace by its ID."
+      - id: c
+        text: "`/-/reload` on port 4317"
+        explanation: "Not correct. This is the Prometheus reload path."
+      - id: d
+        text: "`/metrics` on port 9153"
+        explanation: "Not correct. This path gives CoreDNS metrics."
+    correct_option: b
+    explanation: "Correct. The query API returns one trace by its ID."

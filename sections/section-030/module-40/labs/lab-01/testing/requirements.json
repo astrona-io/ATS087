@@ -1,0 +1,89 @@
+{
+  "context": "kind-astro-ats-087-lab-030-04-01",
+  "cluster": "astro-ats-087-lab-030-04-01",
+  "namespace": "starfleet-087-030-04-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-087-030-04-01",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-087-030-04-01"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "deployment",
+      "name": "edge",
+      "namespace": "starfleet-087-030-04-01",
+      "expected": {
+        "metadata": {
+          "name": "edge",
+          "namespace": "starfleet-087-030-04-01"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "edge"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "deployment",
+      "name": "fetcher",
+      "namespace": "starfleet-087-030-04-01",
+      "expected": {
+        "metadata": {
+          "name": "fetcher",
+          "namespace": "starfleet-087-030-04-01"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "fetcher"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "drifter",
+      "namespace": "outpost-087-030-04-01",
+      "expected": {
+        "metadata": {
+          "name": "drifter",
+          "namespace": "outpost-087-030-04-01",
+          "labels": {
+            "app": "drifter"
+          }
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

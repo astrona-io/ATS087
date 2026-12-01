@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">The fields of a CoreDNS query log line</title>
+  <desc id="desc">The default log format of the CoreDNS log plugin, split into the parts an audit uses: the client address and port say who asked, the type, class and name say what was asked, the response code says the result, and the size and duration describe the answer.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <text class="code" x="30" y="60">{remote}:{port} - {&gt;id} "{type} {class} {name} {proto} {size} {&gt;do} {&gt;bufsize}" {rcode} {&gt;rflags} {rsize} {duration}</text>
+  <rect class="ok" x="28" y="80" width="118" height="40" rx="6"/>
+  <text x="87" y="105" text-anchor="middle">who asked</text>
+  <path class="okline" d="M87 80 V66"/>
+  <rect class="ask" x="230" y="80" width="200" height="40" rx="6"/>
+  <text x="330" y="105" text-anchor="middle">what was asked</text>
+  <path class="line" d="M330 80 V66"/>
+  <rect class="drop" x="560" y="80" width="90" height="40" rx="6"/>
+  <text x="605" y="105" text-anchor="middle">result</text>
+  <path class="dashed" d="M605 80 V66"/>
+  <rect class="box" x="700" y="80" width="140" height="40" rx="6"/>
+  <text x="770" y="105" text-anchor="middle">answer size, time</text>
+  <path class="line" d="M770 80 V66"/>
+  <text x="30" y="160"><tspan class="code">{remote}</tspan> is the pod IP address of the client. It is not a pod name.</text>
+  <text x="30" y="186"><tspan class="code">{name}</tspan> ends with a dot, for example <tspan class="code">nosuch.starfleet.svc.cluster.local.</tspan></text>
+  <text x="30" y="212"><tspan class="code">{rcode}</tspan> is NOERROR, NXDOMAIN, SERVFAIL or another DNS response code.</text>
+</svg>

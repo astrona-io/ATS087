@@ -1,0 +1,69 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-lab-020-03-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - envoyproxy/envoy:v1.39.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - jaegertracing/jaeger:2.22.0
+  portForwards:
+  - name: jaeger
+    resource: svc/jaeger
+    namespace: monitoring-087-020-03-01
+    hostPort: 26686
+    targetPort: 16686
+    scheme: http
+    description: Jaeger UI, the web page that searches and shows traces
+tabs:
+- name: jaeger
+  title: Jaeger UI
+  type: browser
+  portForward: jaeger
+  path: /
+bootstrap:
+  init:
+  - name: create-example-workloads
+    description: "Single-node kind cluster with Jaeger in `monitoring-087-020-03-01`, and in `starfleet-087-020-03-01` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies that report traces, the `caller` client and the `shuttle` pod with curl."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: batch-processor-defined
+    description: "jaeger-config defines the processor batch with send_batch_size 512 and timeout 5s"
+    type: file
+    source: validation/validate-batch-processor-defined.sh
+    points: 1
+  - name: batch-in-traces-pipeline
+    description: "The traces pipeline of jaeger-config runs the processor batch"
+    type: file
+    source: validation/validate-batch-in-traces-pipeline.sh
+    points: 1
+  - name: jaeger-restarted-and-serving
+    description: "Jaeger runs with the new configuration and still lists the service edge"
+    type: file
+    source: validation/validate-jaeger-restarted-and-serving.sh
+    points: 1

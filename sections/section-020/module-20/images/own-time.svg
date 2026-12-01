@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="title desc">
+  <title id="title">Own time of each span</title>
+  <desc id="desc">Example numbers. The edge span lasts 3.02 seconds and its child, the backend span, lasts 3.01 seconds, so the own time of edge is 0.01 seconds. The backend span contains about 3.00 seconds of waiting for probe, so its own time is also about 0.01 seconds. The time is spent in probe.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 4; }
+    .info { fill: #e6effa; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .info { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 2; }
+    .dropline { fill: none; stroke: #c53030; stroke-width: 2; stroke-dasharray: 6 4; }
+    .spanline { fill: none; stroke: #2b6cb0; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .head { fill: #7b8494; }
+    .okhead { fill: #2f855a; }
+    .drophead { fill: #c53030; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="okarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="okhead" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="droparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="drophead" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <text class="strong" x="20" y="64">duration</text>
+  <text class="strong" x="640" y="40" text-anchor="middle">own time</text>
+  <rect class="info" x="110" y="44" width="480" height="34" rx="6"/>
+  <text class="mono" x="124" y="66">edge</text>
+  <text x="576" y="66" text-anchor="end">3.02 s</text>
+  <text x="640" y="66" text-anchor="middle">0.01 s</text>
+  <rect class="info" x="116" y="96" width="468" height="34" rx="6"/>
+  <text class="mono" x="130" y="118">backend</text>
+  <text x="570" y="118" text-anchor="end">3.01 s</text>
+  <text x="640" y="118" text-anchor="middle">0.01 s</text>
+  <rect class="ask" x="122" y="148" width="456" height="34" rx="6"/>
+  <text x="136" y="170">waiting for</text>
+  <text class="mono" x="222" y="170">probe</text>
+  <text x="564" y="170" text-anchor="end">about 3.00 s</text>
+  <text class="strong" x="640" y="170" text-anchor="middle">slow</text>
+  <text x="20" y="226">own time = duration of the span minus the duration of its direct child</text>
+  <text x="20" y="250">3.02 s - 3.01 s = 0.01 s, so the edge proxy is not the slow hop</text>
+</svg>

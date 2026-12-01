@@ -1,0 +1,69 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-lab-010-03-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - nginx:1.30.6-alpine
+    - prom/node-exporter:v1.12.1
+    - prom/prometheus:v3.15.1
+  portForwards:
+  - name: prometheus
+    resource: svc/prometheus
+    namespace: monitoring-087-010-03-01
+    hostPort: 29090
+    targetPort: 9090
+    scheme: http
+    description: Prometheus web interface for queries, rules and alerts
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Prometheus, node-exporter and CoreDNS metrics in monitoring-087-010-03-01; the files web server, the fetcher client and the shuttle pod in starfleet-087-010-03-01."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: conntrack-limit-metric-recorded
+    description: "The ConfigMap saturation-report names node_nf_conntrack_entries_limit, the size of the conntrack table"
+    type: file
+    source: validation/validate-conntrack-limit-metric-recorded.sh
+    points: 1
+  - name: retransmission-query-works
+    description: "The saved query divides the rate of retransmitted TCP segments by the rate of sent TCP segments over 5 minutes and returns a series"
+    type: file
+    source: validation/validate-retransmission-query-works.sh
+    points: 1
+  - name: targets-up-recorded
+    description: "The report holds the number of Prometheus targets that are up now"
+    type: file
+    source: validation/validate-targets-up-recorded.sh
+    points: 1
+tabs:
+- name: prometheus
+  title: Prometheus
+  type: browser
+  portForward: prometheus
+  path: /

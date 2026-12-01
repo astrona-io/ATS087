@@ -1,0 +1,69 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-lab-010-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - nginx:1.30.6-alpine
+    - prom/node-exporter:v1.12.1
+    - prom/prometheus:v3.15.1
+  portForwards:
+  - name: prometheus
+    resource: svc/prometheus
+    namespace: monitoring-087-010-02-01
+    hostPort: 29090
+    targetPort: 9090
+    scheme: http
+    description: Prometheus web interface for queries, rules and alerts
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Prometheus and node-exporter in monitoring-087-010-02-01, rules in the ConfigMap prometheus-rules; the files web server, the fetcher client that asks for a name that does not exist, and the shuttle pod in starfleet-087-010-02-01."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: alert-rule-loaded
+    description: "Prometheus has loaded the healthy alert DnsNxdomainResponses in the group dns-health and still has the group starfleet-baseline"
+    type: file
+    source: validation/validate-alert-rule-loaded.sh
+    points: 1
+  - name: alert-uses-nxdomain-metric
+    description: "The alert expression is the summed 1 minute rate of coredns_dns_responses_total with rcode NXDOMAIN, compared with 0"
+    type: file
+    source: validation/validate-alert-uses-nxdomain-metric.sh
+    points: 1
+  - name: alert-is-active
+    description: "The alert waits 1 minute and is pending or firing for the NXDOMAIN answers of the cluster"
+    type: file
+    source: validation/validate-alert-is-active.sh
+    points: 1
+tabs:
+- name: prometheus
+  title: Prometheus
+  type: browser
+  portForward: prometheus
+  path: /

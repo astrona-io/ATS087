@@ -1,0 +1,184 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet-087-030-04-01
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: outpost-087-030-04-01
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe
+  namespace: starfleet-087-030-04-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: probe
+  template:
+    metadata:
+      labels:
+        app: probe
+    spec:
+      containers:
+      - name: probe
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        ports:
+        - containerPort: 9898
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe
+  namespace: starfleet-087-030-04-01
+spec:
+  selector:
+    app: probe
+  ports:
+  - port: 9898
+    targetPort: 9898
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edge-envoy
+  namespace: starfleet-087-030-04-01
+data:
+  envoy.yaml: |
+    static_resources:
+      listeners:
+      - name: http
+        address:
+          socket_address:
+            address: 0.0.0.0
+            port_value: 8080
+        filter_chains:
+        - filters:
+          - name: envoy.filters.network.http_connection_manager
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+              stat_prefix: edge
+              access_log:
+              - name: envoy.access_loggers.stdout
+                typed_config:
+                  "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+              http_filters:
+              - name: envoy.filters.http.router
+                typed_config:
+                  "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+              route_config:
+                name: local
+                virtual_hosts:
+                - name: all
+                  domains: ["*"]
+                  routes:
+                  - match:
+                      prefix: "/admin"
+                    direct_response:
+                      status: 403
+                      body:
+                        inline_string: "forbidden"
+                  - match:
+                      prefix: "/"
+                    route:
+                      cluster: probe
+      clusters:
+      - name: probe
+        type: STRICT_DNS
+        connect_timeout: 2s
+        load_assignment:
+          cluster_name: probe
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: probe.starfleet-087-030-04-01.svc.cluster.local
+                    port_value: 9898
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge
+  namespace: starfleet-087-030-04-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edge
+  template:
+    metadata:
+      labels:
+        app: edge
+    spec:
+      containers:
+      - name: envoy
+        image: envoyproxy/envoy:v1.39.6
+        args: ["-c", "/etc/envoy/envoy.yaml"]
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: config
+          mountPath: /etc/envoy
+      volumes:
+      - name: config
+        configMap:
+          name: edge-envoy
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge
+  namespace: starfleet-087-030-04-01
+spec:
+  selector:
+    app: edge
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fetcher
+  namespace: starfleet-087-030-04-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fetcher
+  template:
+    metadata:
+      labels:
+        app: fetcher
+    spec:
+      containers:
+      - name: client
+        image: curlimages/curl:8.22.0
+        command:
+        - sh
+        - -c
+        - "while true; do curl -s -o /dev/null -m 2 http://nosuch/; curl -s -o /dev/null -m 3 http://edge.starfleet-087-030-04-01.svc.cluster.local:8080/; sleep 3; done"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: drifter
+  namespace: outpost-087-030-04-01
+  labels:
+    app: drifter
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command:
+    - sh
+    - -c
+    - "while true; do curl -s -o /dev/null -m 3 http://edge.starfleet-087-030-04-01.svc.cluster.local:8080/admin; sleep 4; done"

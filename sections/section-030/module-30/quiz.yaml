@@ -1,0 +1,154 @@
+# Knowledge check for Collecting Logs From Nodes And Pods (section 030). Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-030-03
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: "Auditing Traffic with Logs"
+placement:
+  position: after
+  reading: sections/section-030/module-30/course-100-summary.md
+questions:
+  - id: ats087-030-n-01
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Log path"
+    source_readings:
+      - sections/section-030/module-30/course-010-where-container-logs-live.md
+    prompt: "Under which directory does the kubelet keep the log files of pods?"
+    options:
+      - id: a
+        text: "/etc/kubernetes/logs"
+        explanation: "Not correct."
+      - id: b
+        text: "/var/lib/kubelet/logs"
+        explanation: "Not correct."
+      - id: c
+        text: "/var/log/pods"
+        explanation: "Correct. The path is /var/log/pods/<namespace>_<pod>_<uid>/<container>/<n>.log."
+      - id: d
+        text: "/opt/containers"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. The path is /var/log/pods/<namespace>_<pod>_<uid>/<container>/<n>.log."
+
+  - id: ats087-030-n-02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "kubectl logs options"
+    source_readings:
+      - sections/section-030/module-30/course-010-where-container-logs-live.md
+    prompt: "Which option shows the log of the last terminated container instance?"
+    options:
+      - id: a
+        text: "--since"
+        explanation: "Not correct."
+      - id: b
+        text: "--prefix"
+        explanation: "Not correct."
+      - id: c
+        text: "--follow"
+        explanation: "Not correct."
+      - id: d
+        text: "--previous"
+        explanation: "Correct. --previous reads the log of the last terminated instance."
+    correct_option: d
+    explanation: "Correct. --previous reads the log of the last terminated instance."
+
+  - id: ats087-030-n-03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Rotation defaults"
+    source_readings:
+      - sections/section-030/module-30/course-020-log-rotation-and-log-loss.md
+    prompt: "Which fields set the log rotation of the kubelet?"
+    options:
+      - id: a
+        text: "containerLogMaxSize and containerLogMaxFiles"
+        explanation: "Correct. Defaults are 10Mi and 5 files."
+      - id: b
+        text: "logRotateDays and logRotateCount"
+        explanation: "Not correct."
+      - id: c
+        text: "maxLogSize and maxPods"
+        explanation: "Not correct."
+      - id: d
+        text: "containerLogTtl and containerLogLevel"
+        explanation: "Not correct."
+    correct_option: a
+    explanation: "Correct. Defaults are 10Mi and 5 files."
+
+  - id: ats087-030-n-04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Log loss"
+    source_readings:
+      - sections/section-030/module-30/course-020-log-rotation-and-log-loss.md
+    prompt: "When is the log of a container lost without an error?"
+    options:
+      - id: a
+        text: "When kubectl logs runs"
+        explanation: "Not correct."
+      - id: b
+        text: "When the pod is deleted"
+        explanation: "Correct. The kubelet removes the log directory with the pod."
+      - id: c
+        text: "When the Service is created"
+        explanation: "Not correct."
+      - id: d
+        text: "When a Secret changes"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. The kubelet removes the log directory with the pod."
+
+  - id: ats087-030-n-05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "DaemonSet collector"
+    source_readings:
+      - sections/section-030/module-30/course-030-collectors-on-the-node.md
+    prompt: "Why does a log collector run as a DaemonSet?"
+    options:
+      - id: a
+        text: "It needs a stable IP"
+        explanation: "Not correct."
+      - id: b
+        text: "It must run only on the control plane"
+        explanation: "Not correct."
+      - id: c
+        text: "It needs one copy on every node to read the node log files"
+        explanation: "Correct. A DaemonSet runs one pod on every node and can mount /var/log with hostPath."
+      - id: d
+        text: "DaemonSets are faster than Deployments"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. A DaemonSet runs one pod on every node and can mount /var/log with hostPath."
+
+  - id: ats087-030-n-06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Audit level"
+    source_readings:
+      - sections/section-030/module-30/course-040-the-kubernetes-api-server-audit-log.md
+    prompt: "Which audit level writes the request body?"
+    options:
+      - id: a
+        text: "Metadata"
+        explanation: "Not correct."
+      - id: b
+        text: "None"
+        explanation: "Not correct."
+      - id: c
+        text: "RequestStage"
+        explanation: "Not correct."
+      - id: d
+        text: "Request"
+        explanation: "Correct. Metadata writes no bodies. Request adds the request body, and RequestResponse adds the response too."
+    correct_option: d
+    explanation: "Correct. Metadata writes no bodies. Request adds the request body, and RequestResponse adds the response too."

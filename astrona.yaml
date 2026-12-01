@@ -1,8 +1,8 @@
 training:
   id: ATS087
   title: 'CKNE: Observability'
-  description: 'Reading material, labs, playgrounds and knowledge checks for CKNE:
-    Observability. Technical content is draft, and the labs have not been run yet.'
+  description: 'Reading material, labs, playgrounds and knowledge checks for CKNE: Observability. Technical
+    content is draft, and the labs have not been run yet.'
   certification:
     name: Certified Kubernetes Network Engineer
     code: CKNE
@@ -20,42 +20,42 @@ modules:
   content:
   - type: reading
     title: Introduction
-    path: sections/intro/README.md
+    path: sections/intro/00-introduction.md
   - type: reading
     title: Welcome To The Course
-    path: sections/intro/course-01-welcome.md
+    path: sections/intro/10-welcome.md
   - type: reading
     title: Get Your Machine Ready
-    path: sections/intro/course-02-get-your-machine-ready.md
+    path: sections/intro/20-get-your-machine-ready.md
   - type: reading
     title: How This Course Is Made
-    path: sections/intro/course-03-how-this-course-is-made.md
+    path: sections/intro/30-how-this-course-is-made.md
 - id: module-010
   title: Analyzing Network Health Using Metrics
-  description: Explains how network metrics are collected from nodes, pods and CoreDNS,
-    how to read rates, errors and drops, and how rules turn a metric into an alert.
+  description: Explains how network metrics are collected from nodes, pods and CoreDNS, how to read rates,
+    errors and drops, and how rules turn a metric into an alert.
   status: alpha
   content:
   - type: reading
     title: Analyzing Network Health Using Metrics
-    path: sections/section-010/README.md
+    path: sections/section-010/00-introduction.md
   - type: reading
     title: Network Metrics From Nodes And Pods
-    path: sections/section-010/module-01/course.md
+    path: sections/section-010/module-10/course-000.md
   - type: reading
     title: How Network Metrics Are Collected
-    path: sections/section-010/module-01/course-01-how-network-metrics-are-collected.md
+    path: sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
   - type: reading
     title: Reading Rates, Errors And Drops
-    path: sections/section-010/module-01/course-02-reading-rates-errors-and-drops.md
+    path: sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
   - type: reading
-    title: Find The Busiest Pod From Network Metrics - Task
-    path: sections/section-010/module-01/labs/lab-01/question.md
+    title: Find The Busiest Pod From Network Metrics — Task
+    path: sections/section-010/module-10/labs/lab-01/question.md
   - type: lab
     title: Find The Busiest Pod From Network Metrics
-    path: sections/section-010/module-01/labs/lab-01
+    path: sections/section-010/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: observability
     task_kind: build
     learning_goals:
@@ -77,25 +77,33 @@ modules:
     - name: CoreDNS prometheus plugin
       url: https://coredns.io/plugins/metrics/
   - type: reading
+    title: Find The Busiest Pod From Network Metrics — Solution
+    path: sections/section-010/module-10/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-010/module-01/course-03-summary.md
+    path: sections/section-010/module-10/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Network Metrics From Nodes And Pods'
+    path: sections/section-010/module-10/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
     title: DNS Metrics And Alert Rules
-    path: sections/section-010/module-02/course.md
+    path: sections/section-010/module-20/course-000.md
   - type: reading
     title: CoreDNS Metrics And Histograms
-    path: sections/section-010/module-02/course-01-coredns-metrics-and-histograms.md
+    path: sections/section-010/module-20/course-010-coredns-metrics-and-histograms.md
   - type: reading
     title: Recording And Alerting Rules
-    path: sections/section-010/module-02/course-02-recording-and-alerting-rules.md
+    path: sections/section-010/module-20/course-020-recording-and-alerting-rules.md
   - type: reading
-    title: Alert On DNS Failures With A Prometheus Rule - Task
-    path: sections/section-010/module-02/labs/lab-01/question.md
+    title: Alert On DNS Failures With A Prometheus Rule — Task
+    path: sections/section-010/module-20/labs/lab-01/question.md
   - type: lab
     title: Alert On DNS Failures With A Prometheus Rule
-    path: sections/section-010/module-02/labs/lab-01
+    path: sections/section-010/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
@@ -117,31 +125,39 @@ modules:
     - name: CoreDNS prometheus plugin
       url: https://coredns.io/plugins/metrics/
   - type: reading
+    title: Alert On DNS Failures With A Prometheus Rule — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-010/module-02/course-03-summary.md
+    path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: DNS Metrics And Alert Rules'
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 5
+    pass_score: 70
   - type: reading
     title: Proxy, Conntrack And Saturation Metrics
-    path: sections/section-010/module-03/course.md
+    path: sections/section-010/module-30/course-000.md
   - type: reading
     title: The USE Method For A Network Interface
-    path: sections/section-010/module-03/course-01-the-use-method-for-a-network-interface.md
+    path: sections/section-010/module-30/course-010-the-use-method-for-a-network-interface.md
   - type: reading
     title: TCP Retransmissions And Segment Counters
-    path: sections/section-010/module-03/course-02-tcp-retransmissions-and-segment-counters.md
+    path: sections/section-010/module-30/course-020-tcp-retransmissions-and-segment-counters.md
   - type: reading
     title: The Conntrack Table
-    path: sections/section-010/module-03/course-03-the-conntrack-table.md
+    path: sections/section-010/module-30/course-030-the-conntrack-table.md
   - type: reading
     title: Metrics Of kube-proxy
-    path: sections/section-010/module-03/course-04-metrics-of-kube-proxy.md
+    path: sections/section-010/module-30/course-040-metrics-of-kube-proxy.md
   - type: reading
-    title: Record The Saturation Signals Of A Node - Task
-    path: sections/section-010/module-03/labs/lab-01/question.md
+    title: Record The Saturation Signals Of A Node — Task
+    path: sections/section-010/module-30/labs/lab-01/question.md
   - type: lab
     title: Record The Saturation Signals Of A Node
-    path: sections/section-010/module-03/labs/lab-01
+    path: sections/section-010/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: observability
     task_kind: build
     learning_goals:
@@ -160,31 +176,39 @@ modules:
     - name: node-exporter
       url: https://github.com/prometheus/node_exporter
   - type: reading
+    title: Record The Saturation Signals Of A Node — Solution
+    path: sections/section-010/module-30/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-010/module-03/course-05-summary.md
+    path: sections/section-010/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Proxy, Conntrack And Saturation Metrics'
+    path: sections/section-010/module-30/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
     title: Golden Signals, SLO Alerts And Alertmanager
-    path: sections/section-010/module-04/course.md
+    path: sections/section-010/module-40/course-000.md
   - type: reading
     title: The Four Golden Signals
-    path: sections/section-010/module-04/course-01-the-four-golden-signals.md
+    path: sections/section-010/module-40/course-010-the-four-golden-signals.md
   - type: reading
     title: Alert Rules With Labels And Durations
-    path: sections/section-010/module-04/course-02-alert-rules-with-labels-and-durations.md
+    path: sections/section-010/module-40/course-020-alert-rules-with-labels-and-durations.md
   - type: reading
     title: Service Level Objectives And Burn Rates
-    path: sections/section-010/module-04/course-03-service-level-objectives-and-burn-rates.md
+    path: sections/section-010/module-40/course-030-service-level-objectives-and-burn-rates.md
   - type: reading
     title: Routing Alerts With Alertmanager
-    path: sections/section-010/module-04/course-04-routing-alerts-with-alertmanager.md
+    path: sections/section-010/module-40/course-040-routing-alerts-with-alertmanager.md
   - type: reading
-    title: Add A Severity Label And A Duration To A Latency Alert - Task
-    path: sections/section-010/module-04/labs/lab-01/question.md
+    title: Add A Severity Label And A Duration To A Latency Alert — Task
+    path: sections/section-010/module-40/labs/lab-01/question.md
   - type: lab
     title: Add A Severity Label And A Duration To A Latency Alert
-    path: sections/section-010/module-04/labs/lab-01
+    path: sections/section-010/module-40/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
@@ -203,21 +227,28 @@ modules:
     - name: Alertmanager configuration
       url: https://prometheus.io/docs/alerting/latest/configuration/
   - type: reading
-    title: Summary
-    path: sections/section-010/module-04/course-05-summary.md
+    title: Add A Severity Label And A Duration To A Latency Alert — Solution
+    path: sections/section-010/module-40/labs/lab-01/solution.md
   - type: reading
-    title: Network Health Metrics Capstone - Task
+    title: Summary
+    path: sections/section-010/module-40/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Golden Signals, SLO Alerts And Alertmanager'
+    path: sections/section-010/module-40/quiz.yaml
+    question_count: 5
+    pass_score: 70
+  - type: reading
+    title: Network Health Metrics Capstone — Task
     path: sections/section-010/capstone/labs/lab-01/question.md
   - type: lab
     title: Network Health Metrics Capstone
     path: sections/section-010/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
-    - Prometheus has loaded the recording rule pod:network_receive_bytes:rate1m and
-      the rule is healthy
+    - Prometheus has loaded the recording rule pod:network_receive_bytes:rate1m and the rule is healthy
     - The recorded metric holds a series for the fetcher pod
     - The report names the busiest receiver read from the recorded metric
     tags:
@@ -234,36 +265,35 @@ modules:
       url: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
     - name: CoreDNS prometheus plugin
       url: https://coredns.io/plugins/metrics/
-  - type: quiz
-    title: 'Knowledge Check: Analyzing Network Health Using Metrics'
-    path: sections/section-010/quiz.yaml
-    pass_score: 70
+  - type: reading
+    title: Network Health Metrics Capstone — Solution
+    path: sections/section-010/capstone/labs/lab-01/solution.md
 - id: module-020
   title: Troubleshooting End to End Network Performance with Tracing
-  description: Explains spans, trace context and Jaeger, how to find the slow hop
-    of a request and how sampling decides which requests are traced.
+  description: Explains spans, trace context and Jaeger, how to find the slow hop of a request and how
+    sampling decides which requests are traced.
   status: alpha
   content:
   - type: reading
     title: Troubleshooting End to End Network Performance with Tracing
-    path: sections/section-020/README.md
+    path: sections/section-020/00-introduction.md
   - type: reading
     title: Spans And Trace Context
-    path: sections/section-020/module-01/course.md
+    path: sections/section-020/module-10/course-000.md
   - type: reading
     title: Spans And The Traceparent Header
-    path: sections/section-020/module-01/course-01-spans-and-the-traceparent-header.md
+    path: sections/section-020/module-10/course-010-spans-and-the-traceparent-header.md
   - type: reading
     title: Exporting And Querying Traces
-    path: sections/section-020/module-01/course-02-exporting-and-querying-traces.md
+    path: sections/section-020/module-10/course-020-exporting-and-querying-traces.md
   - type: reading
-    title: Find A Trace By Its Trace ID - Task
-    path: sections/section-020/module-01/labs/lab-01/question.md
+    title: Find A Trace By Its Trace ID — Task
+    path: sections/section-020/module-10/labs/lab-01/question.md
   - type: lab
     title: Find A Trace By Its Trace ID
-    path: sections/section-020/module-01/labs/lab-01
+    path: sections/section-020/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
@@ -285,25 +315,33 @@ modules:
     - name: Envoy tracing
       url: https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/observability/tracing
   - type: reading
+    title: Find A Trace By Its Trace ID — Solution
+    path: sections/section-020/module-10/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-020/module-01/course-03-summary.md
+    path: sections/section-020/module-10/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Spans And Trace Context'
+    path: sections/section-020/module-10/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
     title: Finding Slow Hops And Sampling Traces
-    path: sections/section-020/module-02/course.md
+    path: sections/section-020/module-20/course-000.md
   - type: reading
     title: Locating Latency In A Trace
-    path: sections/section-020/module-02/course-01-locating-latency-in-a-trace.md
+    path: sections/section-020/module-20/course-010-locating-latency-in-a-trace.md
   - type: reading
     title: Sampling Traces
-    path: sections/section-020/module-02/course-02-sampling-traces.md
+    path: sections/section-020/module-20/course-020-sampling-traces.md
   - type: reading
-    title: Find The Slowest Request In Jaeger - Task
-    path: sections/section-020/module-02/labs/lab-01/question.md
+    title: Find The Slowest Request In Jaeger — Task
+    path: sections/section-020/module-20/labs/lab-01/question.md
   - type: lab
     title: Find The Slowest Request In Jaeger
-    path: sections/section-020/module-02/labs/lab-01
+    path: sections/section-020/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
@@ -325,31 +363,39 @@ modules:
     - name: Envoy tracing
       url: https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/observability/tracing
   - type: reading
+    title: Find The Slowest Request In Jaeger — Solution
+    path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-020/module-02/course-03-summary.md
+    path: sections/section-020/module-20/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Finding Slow Hops And Sampling Traces'
+    path: sections/section-020/module-20/quiz.yaml
+    question_count: 5
+    pass_score: 70
   - type: reading
     title: OpenTelemetry Collector Pipelines
-    path: sections/section-020/module-03/course.md
+    path: sections/section-020/module-30/course-000.md
   - type: reading
     title: The Collector And OTLP
-    path: sections/section-020/module-03/course-01-the-collector-and-otlp.md
+    path: sections/section-020/module-30/course-010-the-collector-and-otlp.md
   - type: reading
     title: The Structure Of A Collector Configuration
-    path: sections/section-020/module-03/course-02-the-structure-of-a-collector-configuration.md
+    path: sections/section-020/module-30/course-020-the-structure-of-a-collector-configuration.md
   - type: reading
     title: 'Processors: Batch, Memory Limiter And Attributes'
-    path: sections/section-020/module-03/course-03-processors-batch-memory-limiter-and-attributes.md
+    path: sections/section-020/module-30/course-030-processors-batch-memory-limiter-and-attributes.md
   - type: reading
     title: Sampling In The Collector
-    path: sections/section-020/module-03/course-04-sampling-in-the-collector.md
+    path: sections/section-020/module-30/course-040-sampling-in-the-collector.md
   - type: reading
-    title: Add A Batch Processor To The Jaeger Pipeline - Task
-    path: sections/section-020/module-03/labs/lab-01/question.md
+    title: Add A Batch Processor To The Jaeger Pipeline — Task
+    path: sections/section-020/module-30/labs/lab-01/question.md
   - type: lab
     title: Add A Batch Processor To The Jaeger Pipeline
-    path: sections/section-020/module-03/labs/lab-01
+    path: sections/section-020/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
@@ -368,31 +414,39 @@ modules:
     - name: Jaeger documentation
       url: https://www.jaegertracing.io/docs/latest/
   - type: reading
+    title: Add A Batch Processor To The Jaeger Pipeline — Solution
+    path: sections/section-020/module-30/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-020/module-03/course-05-summary.md
+    path: sections/section-020/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: OpenTelemetry Collector Pipelines'
+    path: sections/section-020/module-30/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
     title: Context Propagation Through Applications And Proxies
-    path: sections/section-020/module-04/course.md
+    path: sections/section-020/module-40/course-000.md
   - type: reading
     title: The Headers That Carry Context
-    path: sections/section-020/module-04/course-01-the-headers-that-carry-context.md
+    path: sections/section-020/module-40/course-010-the-headers-that-carry-context.md
   - type: reading
     title: What The Application Must Forward
-    path: sections/section-020/module-04/course-02-what-the-application-must-forward.md
+    path: sections/section-020/module-40/course-020-what-the-application-must-forward.md
   - type: reading
     title: Other Formats And The Proxy Configuration
-    path: sections/section-020/module-04/course-03-other-formats-and-the-proxy-configuration.md
+    path: sections/section-020/module-40/course-030-other-formats-and-the-proxy-configuration.md
   - type: reading
     title: Debugging A Broken Trace
-    path: sections/section-020/module-04/course-04-debugging-a-broken-trace.md
+    path: sections/section-020/module-40/course-040-debugging-a-broken-trace.md
   - type: reading
-    title: Follow A Trace Context Through Two Proxies - Task
-    path: sections/section-020/module-04/labs/lab-01/question.md
+    title: Follow A Trace Context Through Two Proxies — Task
+    path: sections/section-020/module-40/labs/lab-01/question.md
   - type: lab
     title: Follow A Trace Context Through Two Proxies
-    path: sections/section-020/module-04/labs/lab-01
+    path: sections/section-020/module-40/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
@@ -411,16 +465,24 @@ modules:
     - name: Jaeger documentation
       url: https://www.jaegertracing.io/docs/latest/
   - type: reading
-    title: Summary
-    path: sections/section-020/module-04/course-05-summary.md
+    title: Follow A Trace Context Through Two Proxies — Solution
+    path: sections/section-020/module-40/labs/lab-01/solution.md
   - type: reading
-    title: Restore Missing Traces At The Gateway - Task
+    title: Summary
+    path: sections/section-020/module-40/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Context Propagation Through Applications And Proxies'
+    path: sections/section-020/module-40/quiz.yaml
+    question_count: 5
+    pass_score: 70
+  - type: reading
+    title: Restore Missing Traces At The Gateway — Task
     path: sections/section-020/capstone/labs/lab-01/question.md
   - type: lab
     title: Restore Missing Traces At The Gateway
     path: sections/section-020/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
@@ -441,36 +503,35 @@ modules:
       url: https://www.jaegertracing.io/docs/latest/
     - name: Envoy tracing
       url: https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/observability/tracing
-  - type: quiz
-    title: 'Knowledge Check: Troubleshooting End to End Network Performance with Tracing'
-    path: sections/section-020/quiz.yaml
-    pass_score: 70
+  - type: reading
+    title: Restore Missing Traces At The Gateway — Solution
+    path: sections/section-020/capstone/labs/lab-01/solution.md
 - id: module-030
   title: Auditing Traffic with Logs
-  description: Explains how to audit traffic with CoreDNS query logs and Envoy access
-    logs, including formats, selection and client addresses.
+  description: Explains how to audit traffic with CoreDNS query logs and Envoy access logs, including
+    formats, selection and client addresses.
   status: alpha
   content:
   - type: reading
     title: Auditing Traffic with Logs
-    path: sections/section-030/README.md
+    path: sections/section-030/00-introduction.md
   - type: reading
     title: Auditing DNS Traffic With CoreDNS Logs
-    path: sections/section-030/module-01/course.md
+    path: sections/section-030/module-10/course-000.md
   - type: reading
     title: The Corefile And The Log Plugin
-    path: sections/section-030/module-01/course-01-the-corefile-and-the-log-plugin.md
+    path: sections/section-030/module-10/course-010-the-corefile-and-the-log-plugin.md
   - type: reading
     title: Selecting And Reading DNS Logs
-    path: sections/section-030/module-01/course-02-selecting-and-reading-dns-logs.md
+    path: sections/section-030/module-10/course-020-selecting-and-reading-dns-logs.md
   - type: reading
-    title: Enable And Read CoreDNS Query Logs - Task
-    path: sections/section-030/module-01/labs/lab-01/question.md
+    title: Enable And Read CoreDNS Query Logs — Task
+    path: sections/section-030/module-10/labs/lab-01/question.md
   - type: lab
     title: Enable And Read CoreDNS Query Logs
-    path: sections/section-030/module-01/labs/lab-01
+    path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: observability
     task_kind: build
     learning_goals:
@@ -492,30 +553,37 @@ modules:
     - name: Kubernetes DNS for Services and Pods
       url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
   - type: reading
+    title: Enable And Read CoreDNS Query Logs — Solution
+    path: sections/section-030/module-10/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-030/module-01/course-03-summary.md
+    path: sections/section-030/module-10/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Auditing DNS Traffic With CoreDNS Logs'
+    path: sections/section-030/module-10/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
     title: Auditing HTTP Traffic With Envoy Access Logs
-    path: sections/section-030/module-02/course.md
+    path: sections/section-030/module-20/course-000.md
   - type: reading
     title: Envoy Access Logs And Formats
-    path: sections/section-030/module-02/course-01-envoy-access-logs-and-formats.md
+    path: sections/section-030/module-20/course-010-envoy-access-logs-and-formats.md
   - type: reading
     title: JSON Logs For An Audit
-    path: sections/section-030/module-02/course-02-json-logs-for-an-audit.md
+    path: sections/section-030/module-20/course-020-json-logs-for-an-audit.md
   - type: reading
-    title: Add The Client Address To Gateway Access Logs - Task
-    path: sections/section-030/module-02/labs/lab-01/question.md
+    title: Add The Client Address To Gateway Access Logs — Task
+    path: sections/section-030/module-20/labs/lab-01/question.md
   - type: lab
     title: Add The Client Address To Gateway Access Logs
-    path: sections/section-030/module-02/labs/lab-01
+    path: sections/section-030/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: observability
     task_kind: build
     learning_goals:
-    - The edge proxy writes JSON access logs that contain the client address of denied
-      requests
+    - The edge proxy writes JSON access logs that contain the client address of denied requests
     - The report holds the pod IP address of the client that is denied
     - The report holds the denied path and the status code
     tags:
@@ -533,31 +601,39 @@ modules:
     - name: Kubernetes DNS for Services and Pods
       url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
   - type: reading
+    title: Add The Client Address To Gateway Access Logs — Solution
+    path: sections/section-030/module-20/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-030/module-02/course-03-summary.md
+    path: sections/section-030/module-20/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Auditing HTTP Traffic With Envoy Access Logs'
+    path: sections/section-030/module-20/quiz.yaml
+    question_count: 5
+    pass_score: 70
   - type: reading
     title: Collecting Logs From Nodes And Pods
-    path: sections/section-030/module-03/course.md
+    path: sections/section-030/module-30/course-000.md
   - type: reading
     title: Where Container Logs Live
-    path: sections/section-030/module-03/course-01-where-container-logs-live.md
+    path: sections/section-030/module-30/course-010-where-container-logs-live.md
   - type: reading
     title: Log Rotation And Log Loss
-    path: sections/section-030/module-03/course-02-log-rotation-and-log-loss.md
+    path: sections/section-030/module-30/course-020-log-rotation-and-log-loss.md
   - type: reading
     title: Collectors On The Node
-    path: sections/section-030/module-03/course-03-collectors-on-the-node.md
+    path: sections/section-030/module-30/course-030-collectors-on-the-node.md
   - type: reading
     title: The Kubernetes API Server Audit Log
-    path: sections/section-030/module-03/course-04-the-kubernetes-api-server-audit-log.md
+    path: sections/section-030/module-30/course-040-the-kubernetes-api-server-audit-log.md
   - type: reading
-    title: Find And Count The Denied Requests In The Proxy Log - Task
-    path: sections/section-030/module-03/labs/lab-01/question.md
+    title: Find And Count The Denied Requests In The Proxy Log — Task
+    path: sections/section-030/module-30/labs/lab-01/question.md
   - type: lab
     title: Find And Count The Denied Requests In The Proxy Log
-    path: sections/section-030/module-03/labs/lab-01
+    path: sections/section-030/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: observability
     task_kind: build
     learning_goals:
@@ -576,31 +652,39 @@ modules:
     - name: Auditing
       url: https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
   - type: reading
+    title: Find And Count The Denied Requests In The Proxy Log — Solution
+    path: sections/section-030/module-30/labs/lab-01/solution.md
+  - type: reading
     title: Summary
-    path: sections/section-030/module-03/course-05-summary.md
+    path: sections/section-030/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Collecting Logs From Nodes And Pods'
+    path: sections/section-030/module-30/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
     title: Analysing Logs And Correlating With Traces
-    path: sections/section-030/module-04/course.md
+    path: sections/section-030/module-40/course-000.md
   - type: reading
     title: The Fields Of An Access Log Line
-    path: sections/section-030/module-04/course-01-the-fields-of-an-access-log-line.md
+    path: sections/section-030/module-40/course-010-the-fields-of-an-access-log-line.md
   - type: reading
     title: Counting And Grouping Log Lines
-    path: sections/section-030/module-04/course-02-counting-and-grouping-log-lines.md
+    path: sections/section-030/module-40/course-020-counting-and-grouping-log-lines.md
   - type: reading
     title: Request IDs And Trace IDs
-    path: sections/section-030/module-04/course-03-request-ids-and-trace-ids.md
+    path: sections/section-030/module-40/course-030-request-ids-and-trace-ids.md
   - type: reading
     title: Retention, Privacy And The Audit Report
-    path: sections/section-030/module-04/course-04-retention-privacy-and-the-audit-report.md
+    path: sections/section-030/module-40/course-040-retention-privacy-and-the-audit-report.md
   - type: reading
-    title: Trace One Denied Request Through The Proxy Log - Task
-    path: sections/section-030/module-04/labs/lab-01/question.md
+    title: Trace One Denied Request Through The Proxy Log — Task
+    path: sections/section-030/module-40/labs/lab-01/question.md
   - type: lab
     title: Trace One Denied Request Through The Proxy Log
-    path: sections/section-030/module-04/labs/lab-01
+    path: sections/section-030/module-40/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: observability
     task_kind: build
     learning_goals:
@@ -619,23 +703,77 @@ modules:
     - name: Kubernetes logging architecture
       url: https://kubernetes.io/docs/concepts/cluster-administration/logging/
   - type: reading
-    title: Summary
-    path: sections/section-030/module-04/course-05-summary.md
+    title: Trace One Denied Request Through The Proxy Log — Solution
+    path: sections/section-030/module-40/labs/lab-01/solution.md
   - type: reading
-    title: Traffic Audit Capstone - Task
+    title: Summary
+    path: sections/section-030/module-40/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Analysing Logs And Correlating With Traces'
+    path: sections/section-030/module-40/quiz.yaml
+    question_count: 5
+    pass_score: 70
+  - type: reading
+    title: Auditing Network Flows With Hubble
+    path: sections/section-030/module-50/course-000.md
+  - type: reading
+    title: Cilium And The Hubble Flow Record
+    path: sections/section-030/module-50/course-010-cilium-and-the-hubble-flow-record.md
+  - type: reading
+    title: Filtering Flows With Hubble Observe
+    path: sections/section-030/module-50/course-020-filtering-flows-with-hubble-observe.md
+  - type: reading
+    title: Hubble UI And Flow Metrics
+    path: sections/section-030/module-50/course-030-hubble-ui-and-flow-metrics.md
+  - type: reading
+    title: Find Dropped Flows With Hubble — Task
+    path: sections/section-030/module-50/labs/lab-01/question.md
+  - type: lab
+    title: Find Dropped Flows With Hubble
+    path: sections/section-030/module-50/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 20m
+    topic: observability
+    task_kind: build
+    learning_goals:
+    - The flow audit names the pod whose flows Cilium drops
+    - The flow audit holds the destination port and the drop reason of the dropped flows
+    - The Cilium agents export the Hubble drop and flow metrics
+    tags:
+    - ckne
+    - observability
+    - cilium
+    - hubble
+    resources:
+    - name: Network Observability with Hubble
+      url: https://docs.cilium.io/en/stable/observability/hubble/
+    - name: Cilium and Hubble metrics
+      url: https://docs.cilium.io/en/stable/observability/metrics/
+  - type: reading
+    title: Find Dropped Flows With Hubble — Solution
+    path: sections/section-030/module-50/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-50/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Auditing Network Flows With Hubble'
+    path: sections/section-030/module-50/quiz.yaml
+    question_count: 7
+    pass_score: 70
+  - type: reading
+    title: Traffic Audit Capstone — Task
     path: sections/section-030/capstone/labs/lab-01/question.md
   - type: lab
     title: Traffic Audit Capstone
     path: sections/section-030/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: observability
     task_kind: build
     learning_goals:
     - The Corefile logs only denied DNS answers
     - The CoreDNS logs show NXDOMAIN answers for the client that is reported
-    - The edge proxy writes JSON access logs that contain the client address of denied
-      requests
+    - The edge proxy writes JSON access logs that contain the client address of denied requests
     tags:
     - ckne
     - observability
@@ -650,11 +788,11 @@ modules:
       url: https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage
     - name: Kubernetes DNS for Services and Pods
       url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
-  - type: quiz
-    title: 'Knowledge Check: Auditing Traffic with Logs'
-    path: sections/section-030/quiz.yaml
-    pass_score: 70
+  - type: reading
+    title: Traffic Audit Capstone — Solution
+    path: sections/section-030/capstone/labs/lab-01/solution.md
   - type: quiz
     title: 'Final Knowledge Check: Observability'
     path: sections/final-domain-quiz.yaml
+    question_count: 30
     pass_score: 70

@@ -1,49 +1,74 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Restore Missing Traces At The Gateway (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-087-lab-020-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - envoyproxy/envoy:v1.39.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - jaegertracing/jaeger:2.22.0
+  portForwards:
+  - name: jaeger
+    resource: svc/jaeger
+    namespace: monitoring-087-020-cap
+    hostPort: 26686
+    targetPort: 16686
+    scheme: http
+    description: Jaeger UI, the web page that searches and shows traces
+tabs:
+- name: jaeger
+  title: Jaeger UI
+  type: browser
+  portForward: jaeger
+  path: /
 bootstrap:
   init:
   - name: create-example-workloads
-    description: "Single-node kind cluster with Jaeger in `monitoring`, and in `starfleet` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies that report traces, the `caller` client and the `shuttle` pod with curl."
+    description: "Single-node kind cluster with Jaeger in `monitoring-087-020-cap`, and in `starfleet-087-020-cap` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies, the `caller` client and the `shuttle` pod with curl; `edge` samples no requests."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: edge-samples-requests
-    description: "The edge proxy configuration samples all requests"
+    description: "The Envoy configuration in edge-envoy keeps the OpenTelemetry tracer and samples 100 percent of requests"
     type: file
     source: validation/validate-edge-samples-requests.sh
-    hint: "Set random_sampling to 100 in the HttpConnectionManager tracing block of the ConfigMap edge-envoy."
+    points: 1
   - name: edge-restarted
-    description: "The edge Deployment is available with the new configuration"
+    description: "Every edge pod is ready and started after the last change of edge-envoy"
     type: file
     source: validation/validate-edge-restarted.sh
-    hint: "Envoy reads its static configuration at start, so restart the Deployment after you change the ConfigMap."
+    points: 1
   - name: new-trace-appears
-    description: "A new request without a trace header creates a trace in Jaeger"
+    description: "Jaeger holds a trace of edge that started after the edge restart"
     type: file
     source: validation/validate-new-trace-appears.sh
-    hint: "Send a request through edge and search Jaeger for the service edge after the restart."
+    points: 1
   - name: trace-spans-both-proxies
-    description: "The new trace has spans from the edge and the backend proxy"
+    description: "A new trace of edge holds spans from both edge and backend"
     type: file
     source: validation/validate-trace-spans-both-proxies.sh
-    hint: "The backend-proxy continues the trace of edge through the traceparent header."
-teardown:
-  keepCluster: false
+    points: 1

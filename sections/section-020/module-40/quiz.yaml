@@ -1,0 +1,131 @@
+# Knowledge check for section 020, module 40. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-020-04
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-40
+  title: "Context Propagation Through Applications And Proxies"
+placement:
+  position: after
+  reading: sections/section-020/module-40/course-100-summary.md
+questions:
+  - id: ats087-020-n-07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read traceparent"
+    source_readings:
+      - sections/section-020/module-40/course-010-the-headers-that-carry-context.md
+    prompt: "What is the last field of a traceparent header?"
+    options:
+      - id: a
+        text: "The span ID"
+        explanation: "Not correct."
+      - id: b
+        text: "The trace ID"
+        explanation: "Not correct."
+      - id: c
+        text: "The version"
+        explanation: "Not correct."
+      - id: d
+        text: "The flags, where the last bit is the sampled flag"
+        explanation: "Correct. The fields are version, trace ID, parent span ID and flags."
+    correct_option: d
+    explanation: "Correct. The fields are version, trace ID, parent span ID and flags."
+
+  - id: ats087-020-n-08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Application duty"
+    source_readings:
+      - sections/section-020/module-40/course-020-what-the-application-must-forward.md
+    prompt: "Why does a trace split in two when an application does not forward headers?"
+    options:
+      - id: a
+        text: "The proxy sees the outgoing request as new and starts a new trace"
+        explanation: "Correct. Only the application can link the request it received with the request it sends."
+      - id: b
+        text: "The trace ID is too long"
+        explanation: "Not correct."
+      - id: c
+        text: "Jaeger deletes old traces"
+        explanation: "Not correct."
+      - id: d
+        text: "Envoy cannot read traceparent"
+        explanation: "Not correct."
+    correct_option: a
+    explanation: "Correct. Only the application can link the request it received with the request it sends."
+
+  - id: ats087-020-n-09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "B3"
+    source_readings:
+      - sections/section-020/module-40/course-030-other-formats-and-the-proxy-configuration.md
+    prompt: "Which header is the single-header form of B3?"
+    options:
+      - id: a
+        text: "x-b3"
+        explanation: "Not correct."
+      - id: b
+        text: "b3"
+        explanation: "Correct. The single-header form is b3. The multi-header form uses X-B3-TraceId and others."
+      - id: c
+        text: "traceparent"
+        explanation: "Not correct."
+      - id: d
+        text: "baggage"
+        explanation: "Not correct."
+    correct_option: b
+    explanation: "Correct. The single-header form is b3. The multi-header form uses X-B3-TraceId and others."
+
+  - id: ats087-020-n-10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Sampled flag"
+    source_readings:
+      - sections/section-020/module-40/course-040-debugging-a-broken-trace.md
+    prompt: "A client sends traceparent with the flags 00. What do services that respect the flag do?"
+    options:
+      - id: a
+        text: "They record it with a new ID"
+        explanation: "Not correct."
+      - id: b
+        text: "They return an error"
+        explanation: "Not correct."
+      - id: c
+        text: "They do not record the trace"
+        explanation: "Correct. The flag 00 means not sampled."
+      - id: d
+        text: "They record it at 100 percent"
+        explanation: "Not correct."
+    correct_option: c
+    explanation: "Correct. The flag 00 means not sampled."
+
+  - id: ats087-020-q22
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain why an application must forward the context headers"
+    source_readings:
+      - sections/section-020/module-40/course-020-what-the-application-must-forward.md
+    prompt: "A client calls service A, and service A calls service B. Jaeger shows two traces for this one request: one ends at A, and a new one starts at B. What is the most likely cause?"
+    options:
+      - id: a
+        text: "Service A does not copy the `traceparent` header from the request it received to the request it sends to B."
+        explanation: "Correct. Without the header, the call to B carries no context, so a new trace starts there."
+      - id: b
+        text: "The proxy in front of service B samples 100 percent of requests."
+        explanation: "Not correct. A high sampling rate records more spans; it does not split a trace."
+      - id: c
+        text: "Jaeger stores the spans of each service in a separate trace."
+        explanation: "Not correct. Jaeger groups spans by trace ID, so spans with one trace ID form one trace."
+      - id: d
+        text: "The proxy in front of service A must be configured to link the two requests."
+        explanation: "Not correct. A proxy cannot know which outgoing request an application sends because of which incoming one."
+    correct_option: a
+    explanation: "Correct. Without the header, the call to B carries no context, so a new trace starts there."

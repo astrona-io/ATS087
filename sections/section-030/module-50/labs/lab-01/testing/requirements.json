@@ -1,0 +1,105 @@
+{
+  "context": "kind-astro-ats-087-lab-030-05-01",
+  "cluster": "astro-ats-087-lab-030-05-01",
+  "namespace": "starfleet-087-030-05-01",
+  "resources": [
+    {
+      "kind": "daemonset",
+      "name": "cilium",
+      "namespace": "kube-system",
+      "expected": {
+        "metadata": {
+          "name": "cilium",
+          "namespace": "kube-system"
+        }
+      },
+      "state": "daemonset"
+    },
+    {
+      "kind": "deployment",
+      "name": "vault",
+      "namespace": "starfleet-087-030-05-01",
+      "expected": {
+        "metadata": {
+          "name": "vault",
+          "namespace": "starfleet-087-030-05-01"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "vault"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "courier",
+      "namespace": "starfleet-087-030-05-01",
+      "expected": {
+        "metadata": {
+          "name": "courier",
+          "namespace": "starfleet-087-030-05-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "surveyor",
+      "namespace": "outpost-087-030-05-01",
+      "expected": {
+        "metadata": {
+          "name": "surveyor",
+          "namespace": "outpost-087-030-05-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "scanner",
+      "namespace": "outpost-087-030-05-01",
+      "expected": {
+        "metadata": {
+          "name": "scanner",
+          "namespace": "outpost-087-030-05-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "networkpolicy",
+      "name": "vault-ingress",
+      "namespace": "starfleet-087-030-05-01",
+      "expected": {
+        "spec": {
+          "podSelector": {
+            "matchLabels": {
+              "app": "vault"
+            }
+          },
+          "policyTypes": [
+            "Ingress"
+          ],
+          "ingress": [
+            {
+              "ports": [
+                {
+                  "protocol": "TCP",
+                  "port": 9898
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "behavior": []
+}

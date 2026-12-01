@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">A full conntrack table</title>
+  <desc id="desc">New flows enter the conntrack table, which holds node_nf_conntrack_entries out of node_nf_conntrack_entries_limit. Flows that already have an entry keep working. When entries reach the limit, the kernel drops packets of new flows and logs nf_conntrack: table full, dropping packet, while the interface error counters stay at zero.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .sep { stroke: #d5dae1; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="ok" x="30" y="50" width="170" height="50" rx="8"/>
+  <text x="115" y="80" text-anchor="middle">existing flow</text>
+  <rect class="ask" x="30" y="180" width="170" height="50" rx="8"/>
+  <text x="115" y="210" text-anchor="middle">new flow</text>
+
+  <rect class="box" x="300" y="40" width="240" height="200" rx="8"/>
+  <text class="strong" x="420" y="66" text-anchor="middle">conntrack table</text>
+  <rect x="320" y="80" width="200" height="120" fill="#ffffff" stroke="#9aa5b4" stroke-width="1"/>
+  <rect x="320" y="80" width="200" height="120" fill="#fde8e8"/>
+  <path class="sep" d="M320 104 H520 M320 128 H520 M320 152 H520 M320 176 H520"/>
+  <text class="code" x="420" y="222" text-anchor="middle">entries = limit</text>
+
+  <path class="okline" d="M200 75 H296" marker-end="url(#arrowok)"/>
+  <text class="label good" x="248" y="66" text-anchor="middle">has entry</text>
+  <path class="okline" d="M540 75 H640" marker-end="url(#arrowok)"/>
+  <rect class="ok" x="644" y="50" width="166" height="50" rx="8"/>
+  <text x="727" y="80" text-anchor="middle">delivered</text>
+
+  <path class="dashed" d="M200 205 H296" marker-end="url(#arrowbad)"/>
+  <text class="label bad" x="248" y="196" text-anchor="middle">no room</text>
+  <path class="dashed" d="M540 205 H640" marker-end="url(#arrowbad)"/>
+  <rect class="drop" x="644" y="180" width="166" height="50" rx="8"/>
+  <text x="727" y="210" text-anchor="middle">dropped</text>
+
+  <text class="code" x="30" y="272">nf_conntrack: table full, dropping packet</text>
+  <text class="label" x="30" y="292">Watch <tspan class="code">node_nf_conntrack_entries / node_nf_conntrack_entries_limit</tspan></text>
+</svg>

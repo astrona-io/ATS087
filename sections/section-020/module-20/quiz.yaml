@@ -1,0 +1,131 @@
+# Knowledge check for section 020, module 20. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-020-02
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-20
+  title: "Finding Slow Hops And Sampling Traces"
+placement:
+  position: after
+  reading: sections/section-020/module-20/course-100-summary.md
+questions:
+  - id: ats087-020-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Find the slow hop"
+    source_readings:
+      - sections/section-020/module-20/course-010-locating-latency-in-a-trace.md
+    prompt: "The edge span lasts 3.02 seconds and its child lasts 3.01 seconds. What does this say about the edge proxy?"
+    options:
+      - id: a
+        text: "The edge proxy is the slow hop because it has the longest span."
+        explanation: "Not correct. The outer span is always longest because it contains the others."
+      - id: b
+        text: "The edge proxy dropped packets."
+        explanation: "Not correct. The numbers do not show packet loss."
+      - id: c
+        text: "Its own time is about 0.01 seconds, so the time is spent further down the path."
+        explanation: "Correct. Own time is the duration minus the duration of the children."
+      - id: d
+        text: "The trace is invalid, because a parent cannot be longer than its child."
+        explanation: "Not correct. A parent contains its child and is normally longer."
+    correct_option: c
+    explanation: "Correct. Own time is the duration minus the duration of the children."
+
+  - id: ats087-020-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Search for slow traces"
+    source_readings:
+      - sections/section-020/module-20/course-010-locating-latency-in-a-trace.md
+    prompt: "Which parameter of `/api/v3/traces` returns only traces with a span of the chosen service longer than two seconds?"
+    options:
+      - id: a
+        text: "`query.searchDepth=2`"
+        explanation: "Not correct. This limits the number of traces returned."
+      - id: b
+        text: "`query.startTimeMin=2s`"
+        explanation: "Not correct. This sets the start of the time window and takes a time, not a duration."
+      - id: c
+        text: "`query.durationMax=2s`"
+        explanation: "Not correct. This returns traces shorter than two seconds."
+      - id: d
+        text: "`query.durationMin=2s`"
+        explanation: "Correct. `query.durationMin` filters by span duration."
+    correct_option: d
+    explanation: "Correct. `query.durationMin` filters by span duration."
+
+  - id: ats087-020-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain head-based sampling"
+    source_readings:
+      - sections/section-020/module-20/course-020-sampling-traces.md
+    prompt: "With head-based sampling at 1 percent, a rare fault occurs in 0.1 percent of requests. What is the effect?"
+    options:
+      - id: a
+        text: "Traces of that fault are rare, because the decision is made before the outcome is known."
+        explanation: "Correct. Head-based sampling cannot favour slow or failed requests."
+      - id: b
+        text: "Every faulty request is always recorded."
+        explanation: "Not correct. That would be tail-based sampling."
+      - id: c
+        text: "The proxy records all requests but stores 1 percent of each."
+        explanation: "Not correct. The decision is per request, not per span."
+      - id: d
+        text: "The fault is hidden from metrics too."
+        explanation: "Not correct. Metrics count every request regardless of sampling."
+    correct_option: a
+    explanation: "Correct. Head-based sampling cannot favour slow or failed requests."
+
+  - id: ats087-020-q10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Change the sampling of Envoy"
+    source_readings:
+      - sections/section-020/module-20/course-020-sampling-traces.md
+    prompt: "You change `random_sampling` in the ConfigMap of an Envoy proxy that reads it from a file. What else is needed?"
+    options:
+      - id: a
+        text: "Nothing, because Envoy reloads the file every second."
+        explanation: "Not correct. This setup reads the static file only at start."
+      - id: b
+        text: "Restart the pods, for example with `kubectl rollout restart`, because Envoy reads the file at start."
+        explanation: "Correct. The running proxy keeps the old value."
+      - id: c
+        text: "Restart Jaeger."
+        explanation: "Not correct. Jaeger does not hold the sampling setting."
+      - id: d
+        text: "Change the `traceparent` header of every client."
+        explanation: "Not correct. The proxy decides on its own setting."
+    correct_option: b
+    explanation: "Correct. The running proxy keeps the old value."
+
+  - id: ats087-020-q21
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compute the own time of a span"
+    source_readings:
+      - sections/section-020/module-20/course-010-locating-latency-in-a-trace.md
+    prompt: "An `edge` span lasts 2.40 seconds. Its only child, a `backend` span, lasts 2.38 seconds. What is the own time of the `edge` span?"
+    options:
+      - id: a
+        text: "2.40 seconds"
+        explanation: "Not correct. That is the duration, which includes the time of the child span."
+      - id: b
+        text: "2.38 seconds"
+        explanation: "Not correct. That is the duration of the child span."
+      - id: c
+        text: "0.02 seconds"
+        explanation: "Correct. The own time is the duration minus the duration of the direct child: 2.40 minus 2.38."
+      - id: d
+        text: "4.78 seconds"
+        explanation: "Not correct. Durations of nested spans are not added, because the parent already contains the child."
+    correct_option: c
+    explanation: "Correct. The own time is the duration minus the duration of the direct child: 2.40 minus 2.38."

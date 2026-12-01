@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet-087-030-05-01
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: outpost-087-030-05-01
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vault
+  namespace: starfleet-087-030-05-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vault
+  template:
+    metadata:
+      labels:
+        app: vault
+    spec:
+      containers:
+      - name: vault
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        command: ["./podinfo", "--port=9898", "--port-metrics=9797"]
+        ports:
+        - name: http
+          containerPort: 9898
+        - name: metrics
+          containerPort: 9797
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault
+  namespace: starfleet-087-030-05-01
+spec:
+  selector:
+    app: vault
+  ports:
+  - name: http
+    port: 9898
+    targetPort: 9898
+  - name: metrics
+    port: 9797
+    targetPort: 9797
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vault-ingress
+  namespace: starfleet-087-030-05-01
+spec:
+  podSelector:
+    matchLabels:
+      app: vault
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+          - starfleet-087-030-05-01
+          - outpost-087-030-05-01
+    ports:
+    - protocol: TCP
+      port: 9898
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: courier
+  namespace: starfleet-087-030-05-01
+  labels:
+    app: courier
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command:
+    - sh
+    - -c
+    - "while true; do curl -s -o /dev/null -m 2 http://vault:9898/; sleep 3; done"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: surveyor
+  namespace: outpost-087-030-05-01
+  labels:
+    app: surveyor
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command:
+    - sh
+    - -c
+    - "while true; do curl -s -o /dev/null -m 2 http://vault.starfleet-087-030-05-01.svc.cluster.local:9898/version; sleep 3; done"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: scanner
+  namespace: outpost-087-030-05-01
+  labels:
+    app: scanner
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command:
+    - sh
+    - -c
+    - "while true; do curl -s -o /dev/null -m 2 http://vault.starfleet-087-030-05-01.svc.cluster.local:9797/metrics; sleep 4; done"

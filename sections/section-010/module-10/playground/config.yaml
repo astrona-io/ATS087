@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Network Metrics From Nodes And Pods (PLAYGROUND). Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-087-playground-010-01
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    - nginx:1.30.6-alpine
+    - prom/node-exporter:v1.12.1
+    - prom/prometheus:v3.15.1
+  portForwards:
+  - name: prometheus
+    resource: svc/prometheus
+    namespace: monitoring
+    hostPort: 29090
+    targetPort: 9090
+    scheme: http
+    description: Prometheus web interface for queries, rules and alerts
+bootstrap:
+  init:
+  - name: create-example-workloads
+    description: "Single-node kind cluster with Prometheus and node-exporter in `monitoring`, and the example workloads in `starfleet`: the `files` web server, the `fetcher` client that downloads a 2 MiB file and queries a name that does not exist, and the `shuttle` pod with curl."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+tabs:
+- name: prometheus
+  title: Prometheus
+  type: browser
+  portForward: prometheus
+  path: /

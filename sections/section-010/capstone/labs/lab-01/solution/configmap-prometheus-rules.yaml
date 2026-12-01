@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-rules
+  namespace: monitoring-087-010-cap
+data:
+  starfleet.yml: |
+    groups:
+    - name: starfleet-baseline
+      rules:
+      - record: job:up:count
+        expr: count by (job) (up)
+    - name: network-baseline
+      rules:
+      - record: pod:network_receive_bytes:rate1m
+        expr: sum by (pod) (rate(container_network_receive_bytes_total{namespace="starfleet-087-010-cap"}[1m]))
