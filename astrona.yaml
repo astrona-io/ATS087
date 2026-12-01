@@ -375,7 +375,7 @@ modules:
     difficulty: intermediate
     estimated_duration: 20m
     topic: observability
-    task_kind: build
+    task_kind: troubleshooting
     learning_goals:
     - The edge proxy configuration samples all requests
     - The edge Deployment is available with the new configuration
