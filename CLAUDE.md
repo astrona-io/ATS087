@@ -341,6 +341,16 @@ manifests, on `kindest/node:v1.37.0` pinned by digest (the default image of
 kind v0.33.0, which CI uses). Keep the node image on the Kubernetes minor
 version the CKNE exam runs, and bump it in every lab and playground at once.
 
+Every lab and playground `config.yaml` lists `runtime.kind.preloadImages`, with
+no exceptions: every image the environment pulls from its bootstrap
+manifests, setup scripts, solution and graders (application images, `curl`,
+Prometheus, node-exporter, Jaeger, Envoy, and for Cilium the agent, operator,
+`cilium-envoy`, Hubble Relay and both Hubble UI images). The tags must match
+the manifests exactly, and for a Helm chart the tags that `helm template`
+renders for the pinned chart version. Images inside the kind node image
+(CoreDNS, kindnet, kube-proxy) are not listed. When you add or bump an image,
+update the preload list of every environment that uses it.
+
 - Section 010: Prometheus 3.15.1 with node-exporter 1.12.1 and cAdvisor
   scraping, single node, kindnet.
 - Section 020: Jaeger 2.22.0 with two Envoy 1.39.6 proxies and podinfo
