@@ -57,7 +57,7 @@ Every extra label value is a new time series in Prometheus. `pod` gives one seri
 When Cilium is already installed with Helm, change only this value with `--reuse-values`. Without it, `helm upgrade` starts again from the chart defaults and loses every other setting of the first install:
 
 ```sh
-helm upgrade cilium cilium --repo https://helm.cilium.io --version 1.20.5 \
+helm upgrade cilium cilium --repo https://helm.cilium.io --version 1.21.0-pre.4 \
   --namespace kube-system \
   --reuse-values \
   --set hubble.metrics.enabled="{drop,tcp,flow,icmp}" \

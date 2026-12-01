@@ -332,12 +332,17 @@ version the CKNE exam runs, and bump it in every lab and playground at once.
   6.15.0, single node, kindnet.
 - Section 030, modules 10–40: CoreDNS plus an Envoy proxy with an access log,
   single node, kindnet.
-- Section 030, Hubble module: Cilium 1.20.5 installed with Helm as the
+- Section 030, Hubble module: Cilium 1.21.0-pre.4 installed with Helm as the
   network plugin (`disableDefaultCNI`), one worker, Hubble Relay, Hubble UI
   and Hubble metrics. It needs Docker or rootful Podman, because Cilium
-  mounts the BPF filesystem on each node. Cilium 1.20 lists Kubernetes
-  1.33 to 1.36 as tested; 1.37 first appears in the 1.21 requirements. Move
-  to Cilium 1.21 when it is released.
+  mounts the BPF filesystem on each node. The course pins the Cilium
+  pre-release 1.21.0-pre.4 on purpose: 1.21 is the first Cilium line tested
+  on Kubernetes 1.37 (1.20 lists 1.33 to 1.36). The bootstrap and solution
+  scripts download `https://helm.cilium.io/cilium-1.21.0-pre.4.tgz` and check
+  its sha256 `c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2`
+  (the same digest as the Helm repository index). Image tags in the preload
+  lists come from `helm template` of that chart. Move to v1.21.0 GA when it
+  ships, and take the new tags and digest from the released chart.
 
 Labs grade either live behaviour or a ConfigMap that the student writes and
 the grader compares with live values. The tracing labs use `jq` and
@@ -356,7 +361,9 @@ identities from ATS015.
 
 Each module has one private, ungraded playground (`module-N0/playground/`) and
 graded labs (`module-N0/labs/lab-NN/`). Each section ends with a capstone lab
-in `section-0N0/capstone/labs/lab-01` (`ats-087-lab-<section>-cap`). Register
+in `section-0N0/capstone/labs/lab-01` (`ats-087-lab-<section>-cap`).
+Capstones are an approved exception to the lab limits: they may have more
+than 5 outcomes or need more than 20 minutes, and stay as they are. Register
 each graded task, its launch entry and its solution directly after the reading
 it practises. Use context guards and bounded waits; node commands may target
 only this environment's containers.

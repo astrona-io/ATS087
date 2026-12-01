@@ -7,7 +7,11 @@ if [[ "$(kubectl config current-context)" != "$context" ]]; then
 fi
 solution_directory="$(cd "$(dirname "$0")" && pwd)"
 kubectl apply -f "$solution_directory/configmap-flow-audit.yaml"
-helm upgrade cilium cilium --repo https://helm.cilium.io --version 1.20.5 \
+chart_directory="$(mktemp -d)"
+chart="$chart_directory/cilium-1.21.0-pre.4.tgz"
+curl -fsSLo "$chart" https://helm.cilium.io/cilium-1.21.0-pre.4.tgz
+printf '%s  %s\n' c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2 "$chart" | shasum -a 256 -c - >/dev/null
+helm upgrade cilium "$chart" \
   --namespace kube-system \
   --reuse-values \
   --set hubble.metrics.enabled="{drop,flow}" \
