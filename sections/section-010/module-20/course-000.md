@@ -20,7 +20,7 @@ After this module, you can:
 
 You start with **CoreDNS Metrics And Histograms**, which follows a DNS query from a pod to CoreDNS and explains the metrics it leaves behind. **Recording And Alerting Rules** then puts a query into a rule file, loads it into Prometheus and follows the alert from `pending` to `firing`.
 
-A lab follows the second part, so you can write and load a rule right away.
+Two labs follow the second part, so you can write and load an alerting rule and a recording rule right away.
 
 ## Before you start
 
