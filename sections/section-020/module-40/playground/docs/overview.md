@@ -8,6 +8,8 @@ Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster
 export KUBECONFIG="$(astrona kubeconfig ats-087-playground-020-04)"
 ```
 
+The playground also opens the Jaeger UI, the web page of Jaeger, in a browser tab. It searches and shows the same traces as the Jaeger query API.
+
 ## What is in the cluster
 
 | Namespace | Object | What it is |

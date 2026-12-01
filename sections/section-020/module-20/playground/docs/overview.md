@@ -8,6 +8,8 @@ Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster
 export KUBECONFIG="$(astrona kubeconfig ats-087-playground-020-02)"
 ```
 
+The playground also opens the Jaeger UI, the web page of Jaeger, in a browser tab. It searches and shows the same traces as the Jaeger query API.
+
 ## What is in the cluster
 
 | Namespace | Object | What it is |
@@ -21,7 +23,7 @@ export KUBECONFIG="$(astrona kubeconfig ats-087-playground-020-02)"
 
 ## Practice tasks
 
-- Search for traces with a minimum duration: `curl -s -G http://jaeger.monitoring.svc.cluster.local:16686/api/traces --data-urlencode service=edge --data-urlencode minDuration=900ms`.
+- In the Jaeger UI tab, search the service `edge` with the minimum duration `900ms`.
 - Compare the duration of a `/status/200` trace with a `/delay/1` trace and a `/delay/3` trace.
 - In one slow trace, compare the start times and durations of the `edge` span and the `backend` span.
 - Read the span tags of a slow trace and find the tag that holds the response code.

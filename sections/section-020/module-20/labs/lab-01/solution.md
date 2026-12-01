@@ -1,65 +1,105 @@
----
-draft: true
-exam_objectives:
-- Troubleshooting End to End Network Performance with Tracing
----
-# Find The Slowest Request In Jaeger: Solution
+# Find The Slowest Request In Jaeger — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+Keep `astrona submit --watch` running in a second terminal while you work. It grades the lab again after each change and shows which checks pass, without ending the attempt. Run the commands below in your first terminal.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-087-lab-020-02-01)"
-```
+## Step 1: look at the starting state
 
-## Step 1: Search for slow traces
-
-The Jaeger search API filters traces by service and by minimum duration. The values `2500ms` and `1h` are a duration and a look-back window. The command saves the result in a file that you read with `jq`.
+List the workloads in both namespaces.
 
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s -G http://jaeger.monitoring.svc.cluster.local:16686/api/traces \
-  --data-urlencode service=edge --data-urlencode minDuration=2500ms \
-  --data-urlencode lookback=1h --data-urlencode limit=5 > slow.json
-jq -r '.data[0].traceID' slow.json
+kubectl -n starfleet-087-020-02-01 get deployments,pods
+kubectl -n monitoring-087-020-02-01 get deployments,services
 ```
 
-The first value is the trace ID. Every trace in this result belongs to the path `/delay/3`, because the backend waits three seconds there.
+The pod `caller` sends a request through `edge` every few seconds, so Jaeger already holds traces of all three paths. The path decides how long `probe` waits before it answers: `/delay/3` waits three seconds. The ConfigMap `latency-report` does not exist yet.
 
-## Step 2: Read the path and the longest span
+## Step 2: find a slow trace (check `slow-trace-is-slow`)
 
-The span tags of an Envoy span hold the request URL. The next filters print the tags that contain the path, and the service with the longest span.
+In the Jaeger UI tab, choose the service `edge`, set the minimum duration to `2.9s` and search. Every trace in the result took at least 2.9 seconds; open one and copy its trace ID from the trace page.
+
+The query API answers the same search. A search needs a time range in RFC 3339 format and a search depth, the maximum number of traces to return. Save the start of the last hour and a time in the future:
 
 ```sh
-jq -r '.data[0].spans[].tags[] | select(.value | tostring | contains("/delay/")) | .value' slow.json
-jq -r '.data[0] as $trace | $trace.spans | max_by(.duration) | $trace.processes[.processID].serviceName' slow.json
+since="$(python3 -c 'import datetime; print((datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
+until="$(python3 -c 'import datetime; print((datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
 ```
 
-The `edge` span wraps the whole request, so it is the longest. The `backend-proxy` span starts later and ends earlier.
-
-## Step 3: Save the report
-
-Replace the three placeholders with the values from the filters. The path value is `/delay/3`. Save this as `latency-report.yaml`:
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: latency-report
-  namespace: starfleet
-data:
-  slow-trace-id: <TRACE_ID>
-  slow-path: /delay/3
-  slowest-service: <SERVICE>
-```
-
-Apply it:
+Search for traces of `edge` with a span of at least 2900 milliseconds, and save the answer:
 
 ```sh
-kubectl apply -f latency-report.yaml
+kubectl -n starfleet-087-020-02-01 exec shuttle -- curl -s -G http://jaeger.monitoring-087-020-02-01.svc.cluster.local:16686/api/v3/traces \
+  --data-urlencode query.serviceName=edge \
+  --data-urlencode query.durationMin=2900ms \
+  --data-urlencode query.startTimeMin="$since" \
+  --data-urlencode query.startTimeMax="$until" \
+  --data-urlencode query.searchDepth=5 > slow-traces.json
 ```
 
-Submit with `astrona submit -c sections/section-020/module-20/labs/lab-01`. When you finish, remove the environment with `astrona destroy ats-087-lab-020-02-01`.
+Print the trace ID of the first span in the answer and save it:
+
+```sh
+trace_id="$(python3 -c 'import json; print(json.load(open("slow-traces.json"))["result"]["resourceSpans"][0]["scopeSpans"][0]["spans"][0]["traceId"])')"
+echo "$trace_id"
+```
+
+Create the report with this trace ID:
+
+```sh
+kubectl -n starfleet-087-020-02-01 create configmap latency-report --from-literal=slow-trace-id="$trace_id"
+```
+
+## Step 3: record the request path (check `slow-path-recorded`)
+
+Fetch the whole trace by its ID:
+
+```sh
+kubectl -n starfleet-087-020-02-01 exec shuttle -- curl -s \
+  "http://jaeger.monitoring-087-020-02-01.svc.cluster.local:16686/api/v3/traces/$trace_id" > slow-trace.json
+```
+
+Envoy writes the full request URL into a span attribute, so the path appears in the spans. List every place where a delay path appears:
+
+```sh
+grep -o '/delay/[0-9]*' slow-trace.json | sort -u
+```
+
+In the Jaeger UI, open a span of the trace and read its tags: the URL ends with the same path. Only `/delay/3` makes `probe` wait about three seconds, so a trace over 2.9 seconds belongs to that path. Add it to the report:
+
+```sh
+kubectl -n starfleet-087-020-02-01 patch configmap latency-report --type merge -p '{"data":{"slow-path":"/delay/3"}}'
+```
+
+## Step 4: record the slowest service (check `slowest-service-recorded`)
+
+Save the service of the span with the longest duration (from `startTimeUnixNano` to `endTimeUnixNano`):
+
+```sh
+slowest_service="$(python3 -c 'import json; t = json.load(open("slow-trace.json"))["result"]; print(max((int(p["endTimeUnixNano"]) - int(p["startTimeUnixNano"]), a["value"]["stringValue"]) for r in t["resourceSpans"] for a in r["resource"]["attributes"] if a["key"] == "service.name" for s in r["scopeSpans"] for p in s["spans"])[1])')"
+echo "$slowest_service"
+```
+
+The `edge` span covers the whole request, including the time `backend-proxy` and `probe` spend, so it is the longest bar in the Jaeger UI as well. Add the service to the report:
+
+```sh
+kubectl -n starfleet-087-020-02-01 patch configmap latency-report --type merge \
+  -p "{\"data\":{\"slowest-service\":\"$slowest_service\"}}"
+```
+
+## Step 5: test it
+
+Read the report back.
+
+```sh
+kubectl -n starfleet-087-020-02-01 get configmap latency-report -o jsonpath='{.data}'; echo
+```
+
+It has the three keys. The watch in your second terminal shows every check as passed.
+
+## Step 6: submit
+
+When every check passes, stop the watch and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Duration filters use units: `2500ms` or `2.5s`, never a bare number. If the search returns an empty list, the `caller` pod has not sent a `/delay/3` request since the start, or the look-back window is too short. A parent span is always at least as long as its children, so the longest span alone does not show where the time is spent.
+> A search without a minimum duration returns the fast `/status/200` and `/delay/1` traces as well, and their trace IDs fail the check. Jaeger keeps spans in memory, so the trace ID must come from this Jaeger, not from an earlier run of the lab. Record the service of the longest span, not the service that appears first in the answer.

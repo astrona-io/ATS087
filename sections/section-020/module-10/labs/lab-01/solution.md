@@ -1,67 +1,99 @@
----
-draft: true
-exam_objectives:
-- Troubleshooting End to End Network Performance with Tracing
----
-# Find A Trace By Its Trace ID: Solution
+# Find A Trace By Its Trace ID — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+Keep `astrona submit --watch` running in a second terminal while you work. It grades the lab again after each change and shows which checks pass, without ending the attempt. Run the commands below in your first terminal.
+
+## Step 1: look at the starting state
+
+List the workloads in both namespaces.
 
 ```sh
-export KUBECONFIG="$(astrona kubeconfig ats-087-lab-020-01-01)"
+kubectl -n starfleet-087-020-01-01 get deployments,pods
+kubectl -n monitoring-087-020-01-01 get deployments,services
 ```
 
-## Step 1: Send the request with a trace context
+The proxies `edge` and `backend-proxy`, the web server `probe`, the client `caller` and the pod `shuttle` run in `starfleet-087-020-01-01`. Jaeger runs in `monitoring-087-020-01-01`. The lab opens the Jaeger UI in a browser tab, so you can look at traces there as well as through the query API. Nobody has sent the trace ID `4bf92f3577b34da6a3ce929d0e0e4736` yet, so Jaeger has no trace with that ID.
 
-The W3C `traceparent` header has four fields separated by dashes: the version `00`, the 32-character trace ID, the 16-character parent span ID and the flags. The flags value `01` marks the trace as sampled. The `edge` proxy reads the header, keeps the trace ID and starts its own span as a child of the parent span ID.
+## Step 2: send the request with your own trace ID (check `trace-exists`)
+
+Send one request from `shuttle` through `edge`, with the `traceparent` header from the task.
 
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' \
+kubectl -n starfleet-087-020-01-01 exec shuttle -- curl -s -o /dev/null \
   -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' \
-  http://edge.starfleet.svc.cluster.local:8080/delay/1
+  http://edge.starfleet-087-020-01-01.svc.cluster.local:8080/delay/1
 ```
 
-## Step 2: Read the trace from Jaeger
+The header has four fields split by dashes: the version `00`, the trace ID, the span ID of the caller, and the flags `01`, which mean "sampled". Because the header is valid, `edge` joins this trace instead of starting a new one, and `backend-proxy` joins it after `edge`. The proxies send their spans to Jaeger a few seconds after the request ends.
 
-Envoy sends spans in batches, so wait a few seconds. Then fetch the trace by its ID.
+## Step 3: record the services (check `services-recorded`)
+
+In the Jaeger UI tab, paste the trace ID into the trace ID box at the top of the page. The trace page shows each span as a bar with the name of its service. The query API gives the same trace as JSON. Save it to a file on your machine:
 
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s http://jaeger.monitoring.svc.cluster.local:16686/api/traces/4bf92f3577b34da6a3ce929d0e0e4736 > trace.json
+kubectl -n starfleet-087-020-01-01 exec shuttle -- curl -s \
+  http://jaeger.monitoring-087-020-01-01.svc.cluster.local:16686/api/v3/traces/4bf92f3577b34da6a3ce929d0e0e4736 > trace.json
 ```
 
-Run the three jq filters on your machine. Each span has a `processID`, and the `processes` object maps the ID to a service name.
+The answer is OTLP JSON: each entry of `resourceSpans` holds the spans of one service, and the attribute `service.name` names it. Save the service names, sorted and joined by commas, in a shell variable and print it:
 
 ```sh
-jq -r '[.data[0].processes[].serviceName] | unique | join(",")' trace.json
-jq -r '.data[0].spans | length' trace.json
-jq -r '.data[0] as $trace | $trace.spans | max_by(.duration) | $trace.processes[.processID].serviceName' trace.json
+services="$(python3 -c 'import json; t = json.load(open("trace.json"))["result"]; print(",".join(sorted({a["value"]["stringValue"] for r in t["resourceSpans"] for a in r["resource"]["attributes"] if a["key"] == "service.name"})))')"
+echo "$services"
 ```
 
-## Step 3: Save the report
-
-Use the values that the three filters printed. Replace the three placeholders and save this as `trace-report.yaml`:
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: trace-report
-  namespace: starfleet
-data:
-  services: <SERVICES>
-  span-count: "<COUNT>"
-  longest-service: <LONGEST>
-```
-
-Apply it:
+The proxy `backend-proxy` reports its spans as the service `backend`, so the list has `backend` and `edge`. Create the report with this value:
 
 ```sh
-kubectl apply -f trace-report.yaml
+kubectl -n starfleet-087-020-01-01 create configmap trace-report --from-literal=services="$services"
 ```
 
-Submit with `astrona submit -c sections/section-020/module-10/labs/lab-01`. When you finish, remove the environment with `astrona destroy ats-087-lab-020-01-01`.
+## Step 4: record the span count (check `span-count-recorded`)
+
+Count the spans of every service in the trace. The trace page in the Jaeger UI shows the same total.
+
+```sh
+span_count="$(python3 -c 'import json; t = json.load(open("trace.json"))["result"]; print(sum(len(s["spans"]) for r in t["resourceSpans"] for s in r["scopeSpans"]))')"
+echo "$span_count"
+```
+
+Add the number to the report:
+
+```sh
+kubectl -n starfleet-087-020-01-01 patch configmap trace-report --type merge \
+  -p "{\"data\":{\"span-count\":\"$span_count\"}}"
+```
+
+## Step 5: record the service of the longest span (check `longest-service-recorded`)
+
+A span lasts from `startTimeUnixNano` to `endTimeUnixNano`. Save the service of the span with the longest duration:
+
+```sh
+longest_service="$(python3 -c 'import json; t = json.load(open("trace.json"))["result"]; print(max((int(p["endTimeUnixNano"]) - int(p["startTimeUnixNano"]), a["value"]["stringValue"]) for r in t["resourceSpans"] for a in r["resource"]["attributes"] if a["key"] == "service.name" for s in r["scopeSpans"] for p in s["spans"])[1])')"
+echo "$longest_service"
+```
+
+The span of `edge` starts first and ends last, because `edge` waits for `backend-proxy` and the one-second delay of `probe`. In the Jaeger UI the same span has the longest bar. Add the service to the report:
+
+```sh
+kubectl -n starfleet-087-020-01-01 patch configmap trace-report --type merge \
+  -p "{\"data\":{\"longest-service\":\"$longest_service\"}}"
+```
+
+## Step 6: test it
+
+Read the report back.
+
+```sh
+kubectl -n starfleet-087-020-01-01 get configmap trace-report -o jsonpath='{.data}'; echo
+```
+
+It has the three keys. The watch in your second terminal shows every check as passed.
+
+## Step 7: submit
+
+When every check passes, stop the watch and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A trace ID has exactly 32 hexadecimal characters and a parent span ID has 16. A header with another length is ignored and Envoy starts a new trace with a random ID. Quote the number in the ConfigMap (`"2"`), because a ConfigMap value must be a string.
+> A `traceparent` header with a wrong length or a typo is not valid, so `edge` ignores it and starts a new trace with a random ID; your trace ID then never appears in Jaeger. The spans reach Jaeger a few seconds after the request, so wait a moment before you read the trace. Sending the same header again adds more spans to the same trace, which changes the span count: record the count after your last request.

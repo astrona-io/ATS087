@@ -1,44 +1,64 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Add A Batch Processor To The Jaeger Pipeline (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-087-lab-020-03-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
     image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+  portForwards:
+  - name: jaeger
+    resource: svc/jaeger
+    namespace: monitoring-087-020-03-01
+    hostPort: 26686
+    targetPort: 16686
+    scheme: http
+    description: Jaeger UI, the web page that searches and shows traces
+tabs:
+- name: jaeger
+  title: Jaeger UI
+  type: browser
+  portForward: jaeger
+  path: /
 bootstrap:
   init:
   - name: create-example-workloads
-    description: "Single-node kind cluster with Jaeger in `monitoring` and the example workloads in `starfleet`: the Envoy proxies `edge` and `backend-proxy`, the `probe` HTTP server, the `caller` client that sends requests in a loop, and the `shuttle` pod with curl."
+    description: "Single-node kind cluster with Jaeger in `monitoring-087-020-03-01`, and in `starfleet-087-020-03-01` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies that report traces, the `caller` client and the `shuttle` pod with curl."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: batch-processor-defined
-    description: "The Jaeger configuration defines a batch processor with a batch size of 512"
+    description: "jaeger-config defines the processor batch with send_batch_size 512 and timeout 5s"
     type: file
     source: validation/validate-batch-processor-defined.sh
-    hint: "Add a processors block with batch and send_batch_size: 512."
+    points: 1
   - name: batch-in-traces-pipeline
-    description: "The traces pipeline lists the batch processor"
+    description: "The traces pipeline of jaeger-config runs the processor batch"
     type: file
     source: validation/validate-batch-in-traces-pipeline.sh
-    hint: "Add processors: [batch] to the traces pipeline."
+    points: 1
   - name: jaeger-restarted-and-serving
-    description: "Jaeger runs again with the new configuration and lists the service edge"
+    description: "Jaeger runs with the new configuration and still lists the service edge"
     type: file
     source: validation/validate-jaeger-restarted-and-serving.sh
-    hint: "Run kubectl rollout restart on deployment/jaeger and wait a minute."
-teardown:
-  keepCluster: false
+    points: 1

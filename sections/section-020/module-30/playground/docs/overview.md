@@ -8,6 +8,8 @@ Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster
 export KUBECONFIG="$(astrona kubeconfig ats-087-playground-020-03)"
 ```
 
+The playground also opens the Jaeger UI, the web page of Jaeger, in a browser tab. It searches and shows the same traces as the Jaeger query API.
+
 ## What is in the cluster
 
 | Namespace | Object | What it is |
@@ -22,5 +24,5 @@ export KUBECONFIG="$(astrona kubeconfig ats-087-playground-020-03)"
 
 - Print the configuration of Jaeger with `kubectl -n monitoring get configmap jaeger-config -o jsonpath='{.data.config\.yaml}'` and name its receivers, exporters and pipeline.
 - Find the OTLP ports in the `receivers` block and match them to the Service ports of `jaeger`.
-- List the services with `curl -s http://jaeger.monitoring.svc.cluster.local:16686/api/services` from `shuttle`.
+- List the services with `curl -s http://jaeger.monitoring.svc.cluster.local:16686/api/v3/services` from `shuttle`.
 - Write down where a `batch` processor would go in the `traces` pipeline.

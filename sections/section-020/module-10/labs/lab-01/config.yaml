@@ -1,49 +1,69 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Find A Trace By Its Trace ID (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-087-lab-020-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
     image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+  portForwards:
+  - name: jaeger
+    resource: svc/jaeger
+    namespace: monitoring-087-020-01-01
+    hostPort: 26686
+    targetPort: 16686
+    scheme: http
+    description: Jaeger UI, the web page that searches and shows traces
+tabs:
+- name: jaeger
+  title: Jaeger UI
+  type: browser
+  portForward: jaeger
+  path: /
 bootstrap:
   init:
   - name: create-example-workloads
-    description: "Single-node kind cluster with Jaeger in `monitoring`, and in `starfleet` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies that report traces, the `caller` client and the `shuttle` pod with curl."
+    description: "Single-node kind cluster with Jaeger in `monitoring-087-020-01-01`, and in `starfleet-087-020-01-01` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies that report traces, the `caller` client and the `shuttle` pod with curl."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: trace-exists
-    description: "Jaeger holds a trace with the trace ID that the request carried"
+    description: "Jaeger holds the trace 4bf92f3577b34da6a3ce929d0e0e4736 with spans from both proxies"
     type: file
     source: validation/validate-trace-exists.sh
-    hint: "Send the request through the edge Service with a traceparent header that contains the trace ID from the task."
+    points: 1
   - name: services-recorded
-    description: "The report lists the services that took part in the trace"
+    description: "The key services of trace-report lists the services of the trace"
     type: file
     source: validation/validate-services-recorded.sh
-    hint: "Read the process service names of the trace in the Jaeger API and sort them."
+    points: 1
   - name: span-count-recorded
-    description: "The report holds the live number of spans in the trace"
+    description: "The key span-count of trace-report holds the number of spans of the trace"
     type: file
     source: validation/validate-span-count-recorded.sh
-    hint: "Count the spans of the trace in the Jaeger API."
+    points: 1
   - name: longest-service-recorded
-    description: "The report names the service whose span lasted longest"
+    description: "The key longest-service of trace-report names the service of the longest span"
     type: file
     source: validation/validate-longest-service-recorded.sh
-    hint: "The span of the service that waits for the others lasts longest."
-teardown:
-  keepCluster: false
+    points: 1

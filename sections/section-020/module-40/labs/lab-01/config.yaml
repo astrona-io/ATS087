@@ -1,44 +1,69 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Follow A Trace Context Through Two Proxies (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-087-lab-020-04-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
     image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+  portForwards:
+  - name: jaeger
+    resource: svc/jaeger
+    namespace: monitoring-087-020-04-01
+    hostPort: 26686
+    targetPort: 16686
+    scheme: http
+    description: Jaeger UI, the web page that searches and shows traces
+tabs:
+- name: jaeger
+  title: Jaeger UI
+  type: browser
+  portForward: jaeger
+  path: /
 bootstrap:
   init:
   - name: create-example-workloads
-    description: "Single-node kind cluster with Jaeger in `monitoring` and the example workloads in `starfleet`: the Envoy proxies `edge` and `backend-proxy`, the `probe` HTTP server, the `caller` client that sends requests in a loop, and the `shuttle` pod with curl."
+    description: "Single-node kind cluster with Jaeger in `monitoring-087-020-04-01`, and in `starfleet-087-020-04-01` the `probe` web server, the `backend-proxy` and `edge` Envoy proxies that report traces, the `caller` client and the `shuttle` pod with curl."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: trace-exists-with-two-services
-    description: "Jaeger holds the trace with at least two services"
+    description: "Jaeger holds the trace 5b8aa5a2d2c872e8321cf37308d69df2 with spans from edge and backend"
     type: file
     source: validation/validate-trace-exists-with-two-services.sh
-    hint: "Send the request with the traceparent header and wait a few seconds."
+    points: 1
+  - name: trace-id-recorded
+    description: "The key trace-id of propagation-report holds the trace ID from the header"
+    type: file
+    source: validation/validate-trace-id-recorded.sh
+    points: 1
   - name: client-parent-recorded
-    description: "The report holds the parent span ID that the client sent, and a span refers to it"
+    description: "The key client-parent-span-id holds the span ID that the first span of the trace names as its parent"
     type: file
     source: validation/validate-client-parent-recorded.sh
-    hint: "Look for the span ID of the header in the references of the edge span."
-  - name: trace-id-and-flags-recorded
-    description: "The report holds the trace ID and the sampled flags that the request carried"
+    points: 1
+  - name: trace-flags-recorded
+    description: "The key trace-flags holds the flags field of the header"
     type: file
-    source: validation/validate-trace-id-and-flags-recorded.sh
-    hint: "The flags are the last field of the traceparent header."
-teardown:
-  keepCluster: false
+    source: validation/validate-trace-flags-recorded.sh
+    points: 1

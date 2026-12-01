@@ -8,6 +8,8 @@ Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster
 export KUBECONFIG="$(astrona kubeconfig ats-087-playground-020-01)"
 ```
 
+The playground also opens the Jaeger UI, the web page of Jaeger, in a browser tab. It searches and shows the same traces as the Jaeger query API.
+
 ## What is in the cluster
 
 | Namespace | Object | What it is |
@@ -21,7 +23,7 @@ export KUBECONFIG="$(astrona kubeconfig ats-087-playground-020-01)"
 
 ## Practice tasks
 
-- Send `curl -s -o /dev/null http://edge.starfleet.svc.cluster.local:8080/status/200` from `shuttle` and find the trace for the service `edge` with `curl -s "http://jaeger.monitoring.svc.cluster.local:16686/api/traces?service=edge&limit=1"`.
-- Send a request with your own header `traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01` and fetch the trace by the ID in the header.
+- Send `curl -s -o /dev/null http://edge.starfleet.svc.cluster.local:8080/status/200` from `shuttle` and find its trace under the service `edge` in the Jaeger UI tab.
+- Send a request with your own header `traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01` and fetch the trace by the ID in the header with `curl -s http://jaeger.monitoring.svc.cluster.local:16686/api/v3/traces/0af7651916cd43dd8448eb211c80319c`.
 - Compare the `parentSpanId` of the `edge` span with the span ID that you sent, and the parent of the `backend` span with the ID of the `edge` span.
 - Send a request with a malformed `traceparent` header and see that a new trace ID is created.
