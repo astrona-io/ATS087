@@ -1,0 +1,127 @@
+# Knowledge check for module 20 of section 010. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-010-02
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-20
+  title: DNS Metrics And Alert Rules
+placement:
+  position: after
+  reading: sections/section-010/module-20/course-100-summary.md
+questions:
+- id: ats087-010-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the response codes of CoreDNS
+  source_readings:
+  - sections/section-010/module-20/course-010-coredns-metrics-and-histograms.md
+  prompt: CoreDNS answers a query for a name that does not exist. Which response code does it use?
+  options:
+  - id: a
+    text: NOERROR
+    explanation: Not correct. NOERROR means the name exists.
+  - id: b
+    text: SERVFAIL
+    explanation: Not correct. SERVFAIL means the server failed to answer.
+  - id: c
+    text: NXDOMAIN
+    explanation: Correct. NXDOMAIN means that the name does not exist.
+  - id: d
+    text: REFUSED with NOERROR
+    explanation: Not correct. This is not how a missing name is answered.
+  correct_option: c
+  explanation: Correct. NXDOMAIN means that the name does not exist.
+- id: ats087-010-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Compute a quantile from a histogram
+  source_readings:
+  - sections/section-010/module-20/course-010-coredns-metrics-and-histograms.md
+  prompt: Which query estimates the 99th percentile of the DNS answer time?
+  options:
+  - id: a
+    text: '`histogram_quantile(0.99, coredns_dns_request_duration_seconds_sum)`'
+    explanation: Not correct. The sum series is not a set of buckets.
+  - id: b
+    text: '`rate(coredns_dns_request_duration_seconds_count[5m]) * 0.99`'
+    explanation: Not correct. This scales the request rate and is not a percentile.
+  - id: c
+    text: '`topk(0.99, coredns_dns_request_duration_seconds_bucket)`'
+    explanation: Not correct. `topk` ranks series and does not estimate quantiles.
+  - id: d
+    text: '`histogram_quantile(0.99, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket[5m])))`'
+    explanation: Correct. The buckets are summed by `le` after `rate()`, then `histogram_quantile()` estimates the percentile.
+  correct_option: d
+  explanation: Correct. The buckets are summed by `le` after `rate()`, then `histogram_quantile()` estimates the percentile.
+- id: ats087-010-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain alert states
+  source_readings:
+  - sections/section-010/module-20/course-020-recording-and-alerting-rules.md
+  prompt: 'An alerting rule has `for: 1m`. The condition became true 30 seconds ago and is still true. In which state is the alert?'
+  options:
+  - id: a
+    text: Pending.
+    explanation: Correct. The alert fires only after the condition has held for the `for` duration.
+  - id: b
+    text: Firing.
+    explanation: Not correct. It fires after one minute, not after 30 seconds.
+  - id: c
+    text: Inactive.
+    explanation: Not correct. Inactive means the expression returns nothing.
+  - id: d
+    text: Resolved and sent to Alertmanager.
+    explanation: Not correct. The condition is still true, so nothing is resolved.
+  correct_option: a
+  explanation: Correct. The alert fires only after the condition has held for the `for` duration.
+- id: ats087-010-q10
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Reload Prometheus rules
+  source_readings:
+  - sections/section-010/module-20/course-020-recording-and-alerting-rules.md
+  prompt: You changed a ConfigMap that holds a rule file. What is needed so that the running Prometheus uses the new rules?
+  options:
+  - id: a
+    text: Nothing. Prometheus watches the ConfigMap object in the API server.
+    explanation: Not correct. Prometheus reads files and does not watch ConfigMap objects.
+  - id: b
+    text: Wait for the mounted file to update, then send a POST to `/-/reload`, which needs `--web.enable-lifecycle`.
+    explanation: Correct. A mounted ConfigMap updates with a delay, and the reload path only works with the lifecycle flag.
+  - id: c
+    text: Delete the node-exporter pods.
+    explanation: Not correct. node-exporter plays no part in rule loading.
+  - id: d
+    text: Change the scrape interval of every job.
+    explanation: Not correct. The scrape interval does not control rule files.
+  correct_option: b
+  explanation: Correct. A mounted ConfigMap updates with a delay, and the reload path only works with the lifecycle flag.
+- id: ats087-010-q21
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain what a recording rule does
+  source_readings:
+  - sections/section-010/module-20/course-020-recording-and-alerting-rules.md
+  prompt: 'Many dashboards run the same expensive query `sum by (pod) (rate(container_network_receive_bytes_total[1m]))`. What does a recording rule with `record: pod:network_receive_bytes:rate1m` and this expression do?'
+  options:
+  - id: a
+    text: Prometheus evaluates the expression at every group interval and stores the result as a new series named `pod:network_receive_bytes:rate1m`.
+    explanation: Correct. The work happens once per evaluation, and every dashboard reads the stored series.
+  - id: b
+    text: Prometheus sends the result to Alertmanager when the value is above zero.
+    explanation: Not correct. Only alerting rules create alerts. A recording rule only stores a series.
+  - id: c
+    text: Prometheus caches the answer of the query in the browser of each dashboard user.
+    explanation: Not correct. The result is stored in Prometheus as a time series, not in a browser.
+  - id: d
+    text: Prometheus renames the metric `container_network_receive_bytes_total` and stops storing the old name.
+    explanation: Not correct. The source metric stays as it is. The rule adds a new series.
+  correct_option: a
+  explanation: Correct. The work happens once per evaluation, and every dashboard reads the stored series.

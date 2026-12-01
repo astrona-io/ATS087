@@ -1,10 +1,12 @@
 # Metrics Of kube-proxy
 
-kube-proxy is the Kubernetes component that runs on every node and programs the rules that send traffic for a Service to its endpoints. In the default mode it writes iptables rules, and in other modes it writes IPVS or nftables rules. When Service routing is slow or wrong, kube-proxy metrics show whether the rule programming is the cause.
+kube-proxy is the Kubernetes component that runs on every node and programs the rules that send traffic for a Service to its endpoints. In the default mode it writes iptables rules, and in other modes it writes IPVS or nftables rules. When Service routing is slow or wrong, kube-proxy metrics show whether the rule programming is the cause. Before you can read them, Prometheus has to reach them, and in many clusters it cannot.
 
 ## Where the metrics come from
 
 kube-proxy serves Prometheus metrics on the path `/metrics` of its metrics port, 10249 by default. The address comes from the field `metricsBindAddress` of the kube-proxy configuration. In many clusters, including kind, the default is `127.0.0.1:10249`. At that address only processes on the node can read the metrics, and Prometheus cannot scrape them from a pod. To scrape them, the administrator sets `metricsBindAddress` to `0.0.0.0:10249` and restarts kube-proxy.
+
+Once the endpoint is reachable, a few metrics tell you how well kube-proxy keeps up with changes.
 
 ## The main metrics
 
@@ -15,7 +17,7 @@ kube-proxy serves Prometheus metrics on the path `/metrics` of its metrics port,
 
 Because these are histograms, you compute a quantile as in `histogram_quantile(0.95, sum by (le) (rate(kubeproxy_sync_proxy_rules_duration_seconds_bucket[5m])))`.
 
-## Try it
+## Checking the metrics address in the playground
 
 Read the configuration of kube-proxy in the cluster:
 

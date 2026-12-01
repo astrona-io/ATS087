@@ -1,0 +1,149 @@
+# Knowledge check for module 10 of section 010. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-010-01
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-10
+  title: Network Metrics From Nodes And Pods
+placement:
+  position: after
+  reading: sections/section-010/module-10/course-100-summary.md
+questions:
+- id: ats087-010-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain how Prometheus collects metrics
+  source_readings:
+  - sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
+  prompt: How does Prometheus get the metrics of a node-exporter target?
+  options:
+  - id: a
+    text: It sends an HTTP request to the target at every scrape interval and reads the text answer.
+    explanation: Correct. Prometheus pulls the data. The exporter only answers.
+  - id: b
+    text: The exporter pushes each value to Prometheus when it changes.
+    explanation: Not correct. Prometheus does not wait for pushes from exporters.
+  - id: c
+    text: The kubelet copies the values into the Prometheus data directory.
+    explanation: Not correct. The kubelet does not write into Prometheus storage.
+  - id: d
+    text: Prometheus reads the file `/proc/net/dev` of each node itself.
+    explanation: Not correct. Prometheus does not read node files. node-exporter does.
+  correct_option: a
+  explanation: Correct. Prometheus pulls the data. The exporter only answers.
+- id: ats087-010-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tell the metric types apart
+  source_readings:
+  - sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
+  prompt: The metric `node_network_receive_bytes_total` keeps growing and resets to zero only when node-exporter restarts. Which type is it?
+  options:
+  - id: a
+    text: A gauge.
+    explanation: Not correct. A gauge goes up and down. Received bytes never go down.
+  - id: b
+    text: A counter.
+    explanation: Correct. A counter only grows and resets on restart.
+  - id: c
+    text: A histogram.
+    explanation: Not correct. A histogram has buckets with the label `le`.
+  - id: d
+    text: A summary of the last minute.
+    explanation: Not correct. The metric holds a total since start, not a window.
+  correct_option: b
+  explanation: Correct. A counter only grows and resets on restart.
+- id: ats087-010-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the exporter for pod network metrics
+  source_readings:
+  - sections/section-010/module-10/course-010-how-network-metrics-are-collected.md
+  prompt: Which component gives the network counters of each pod, labelled with namespace and pod?
+  options:
+  - id: a
+    text: node-exporter on its own.
+    explanation: Not correct. node-exporter shows interfaces of the node, not of pods.
+  - id: b
+    text: CoreDNS on port 9153.
+    explanation: Not correct. CoreDNS exposes DNS metrics only.
+  - id: c
+    text: cAdvisor, which is built into the kubelet.
+    explanation: Correct. cAdvisor reads the network namespace of each container.
+  - id: d
+    text: The `up` metric.
+    explanation: Not correct. The `up` metric only shows whether a scrape worked.
+  correct_option: c
+  explanation: Correct. cAdvisor reads the network namespace of each container.
+- id: ats087-010-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Turn a counter into a rate
+  source_readings:
+  - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
+  prompt: Which query shows the receive speed in bytes per second of every pod in the namespace `starfleet`?
+  options:
+  - id: a
+    text: '`container_network_receive_bytes_total{namespace="starfleet"}`'
+    explanation: Not correct. This returns the raw counter, which only grows.
+  - id: b
+    text: '`rate(container_network_receive_bytes_total[2m])` without a namespace matcher'
+    explanation: Not correct. It covers every namespace and every interface series.
+  - id: c
+    text: '`topk(1, container_network_receive_bytes_total)`'
+    explanation: Not correct. It ranks raw counters and does not show a speed.
+  - id: d
+    text: '`sum by (pod) (rate(container_network_receive_bytes_total{namespace="starfleet"}[2m]))`'
+    explanation: Correct. `rate()` turns the counter into a speed and `sum by (pod)` joins the interfaces of each pod.
+  correct_option: d
+  explanation: Correct. `rate()` turns the counter into a speed and `sum by (pod)` joins the interfaces of each pod.
+- id: ats087-010-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose a range for rate
+  source_readings:
+  - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
+  prompt: The scrape interval is 15 seconds. Which range is the smallest sensible choice for `rate()`?
+  options:
+  - id: a
+    text: '`[1m]`, which holds four scrape intervals.'
+    explanation: Correct. A range needs at least two samples, and four intervals is a good minimum.
+  - id: b
+    text: '`[10s]`'
+    explanation: Not correct. It holds less than one sample and returns no data.
+  - id: c
+    text: '`[0s]`'
+    explanation: Not correct. A range of zero holds no samples.
+  - id: d
+    text: '`[1d]`'
+    explanation: Not correct. It is valid but hides short spikes. It is not the smallest sensible range.
+  correct_option: a
+  explanation: Correct. A range needs at least two samples, and four intervals is a good minimum.
+- id: ats087-010-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Separate errors and drops
+  source_readings:
+  - sections/section-010/module-10/course-020-reading-rates-errors-and-drops.md
+  prompt: A node interface has a drop rate above zero that stays for an hour. What does a drop mean?
+  options:
+  - id: a
+    text: A packet carried a bad checksum and the sender repeated it.
+    explanation: Not correct. Faulty packets are counted as errors, not as drops.
+  - id: b
+    text: A packet was received but discarded before it reached a program, often because of a full queue.
+    explanation: Correct. Drops point to overload or to a rule that discards packets.
+  - id: c
+    text: A pod restarted and its counter went back to zero.
+    explanation: Not correct. A restart is a counter reset and does not count as a drop.
+  - id: d
+    text: The scrape failed and `up` was 0.
+    explanation: Not correct. A failed scrape is a separate matter from a drop counter.
+  correct_option: b
+  explanation: Correct. Drops point to overload or to a rule that discards packets.

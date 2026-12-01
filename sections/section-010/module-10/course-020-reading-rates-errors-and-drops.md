@@ -1,10 +1,10 @@
 # Reading Rates, Errors And Drops
 
-A raw counter tells you how much data an interface has moved since it started. A health check needs a different number: how much data moves now, and whether packets are lost. This part shows how PromQL turns counters into rates, how to group the result by pod and how to read errors and drops.
+A raw counter tells you how much data an interface has moved since it started. A health check needs a different number: how much data moves now, and whether packets are lost. PromQL, the query language of Prometheus, gets you there in three steps: it turns a counter into a rate, groups the rates by the thing you care about, and compares the lost packets with all packets.
 
 ## From a counter to a rate
 
-PromQL is the query language of Prometheus. A query that names a metric returns its latest value, which is an instant vector. A query with a range in square brackets, such as `[2m]`, returns the samples of the last two minutes, which is a range vector.
+A query that names a metric returns its latest value, which is an instant vector. A query with a range in square brackets, such as `[2m]`, returns the samples of the last two minutes, which is a range vector.
 
 The function `rate()` takes a range vector of a counter and returns the average increase per second over that range. It also handles counter resets: when the value falls, `rate()` treats it as a restart and continues from zero. For network bytes the result is bytes per second.
 
@@ -15,6 +15,12 @@ rate(node_network_receive_bytes_total[2m])
 ```
 
 The query returns one series for each interface, with a value in bytes per second. Multiply by 8 to get bits per second, which is the unit of link speeds.
+
+![Diagram: a byte counter grows over time, and rate() divides the growth inside the range window by the length of the window](images/counter-to-rate.svg)
+
+The drawing shows why the window matters: `rate()` only sees the samples inside the brackets, and it skips over the reset to zero.
+
+One series per interface is often too much detail, so the next step is to join series.
 
 ## Aggregating and ranking
 
@@ -29,6 +35,8 @@ The function `topk(1, ...)` keeps only the series with the highest value. Togeth
 ```promql
 topk(1, sum by (pod) (rate(container_network_receive_bytes_total{namespace="starfleet"}[2m])))
 ```
+
+A rate shows how much data moves. Lost packets need their own counters.
 
 ## Errors and drops
 
@@ -45,7 +53,7 @@ rate(node_network_receive_drop_total[5m]) / rate(node_network_receive_packets_to
 
 The result is the share of received packets that were dropped. If the interface receives no packets in the range, the division returns no value.
 
-## Try it
+## Ranking pods and reading losses in the playground
 
 Run the queries from the `shuttle` pod. The cluster has a `fetcher` pod that downloads a 2 MiB file in a loop, so the receive rate is not zero.
 

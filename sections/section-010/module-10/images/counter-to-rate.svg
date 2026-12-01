@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">From a counter to a rate</title>
+  <desc id="desc">A byte counter grows over time and falls to zero once when the pod restarts. A range window of two minutes covers the last samples. rate() takes the increase inside the window, treats the fall to zero as a reset, and divides the increase by the length of the window in seconds.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .sep { stroke: #d5dae1; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <path class="line" d="M60 250 H560" marker-end="url(#arrow)"/>
+  <path class="line" d="M60 250 V40" marker-end="url(#arrow)"/>
+  <text class="label" x="530" y="272">time</text>
+  <text class="label" x="68" y="48">bytes</text>
+
+  <rect x="340" y="50" width="200" height="200" fill="#e3f5e8" opacity="0.6"/>
+  <path class="okline" d="M340 50 V250 M540 50 V250" stroke-dasharray="4 4"/>
+  <text class="code" x="440" y="70" text-anchor="middle">[2m]</text>
+
+  <polyline class="line" points="60,230 100,215 140,195 180,180 220,160 260,140"/>
+  <path class="dashed" d="M260 140 V245" marker-end="url(#arrowbad)"/>
+  <text class="label bad" x="252" y="128" text-anchor="end">restart: reset to 0</text>
+  <polyline class="okline" points="260,248 300,232 340,215 380,195 420,178 460,158 500,140 540,120"/>
+  <g fill="#2f855a"><circle cx="340" cy="215" r="3.5"/><circle cx="380" cy="195" r="3.5"/><circle cx="420" cy="178" r="3.5"/><circle cx="460" cy="158" r="3.5"/><circle cx="500" cy="140" r="3.5"/><circle cx="540" cy="120" r="3.5"/></g>
+
+  <rect class="ok" x="590" y="100" width="220" height="110" rx="8"/>
+  <text class="code" x="700" y="128" text-anchor="middle">rate(x[2m])</text>
+  <text x="700" y="156" text-anchor="middle">increase in the window</text>
+  <path class="line" d="M620 166 H780"/>
+  <text x="700" y="188" text-anchor="middle">120 seconds</text>
+  <text class="label" x="700" y="232" text-anchor="middle">result: bytes per second</text>
+</svg>

@@ -1,6 +1,6 @@
 # How Network Metrics Are Collected
 
-A network has no screen that shows its health. Every packet that crosses an interface changes a counter in the kernel, and nobody sees the counter unless a program reads it. This part explains which programs read the network counters of nodes and pods, how Prometheus collects what they publish, and what kinds of metric you get.
+A network has no screen that shows its health. Every packet that crosses an interface changes a counter in the kernel, and nobody sees the counter unless a program reads it. Before you can judge the health of a cluster network, you need to know which programs read these counters for nodes and for pods, how Prometheus collects what they publish, and what kinds of metric you get back.
 
 ## The pull model
 
@@ -8,14 +8,11 @@ Prometheus is a monitoring server that stores metrics as time series. A time ser
 
 The answer of a scrape is plain text. Each line holds a metric name, optional labels in braces and a value. A label is a key and value pair that tells apart series with the same name, for example the network device or the pod name. After every scrape, Prometheus adds a synthetic metric named `up` for the target. The value is 1 when the scrape worked and 0 when it failed, so `up` is the first metric to check when data is missing.
 
-```mermaid
-flowchart LR
-  P["Prometheus"] -->|"scrape every 15s"| N["node-exporter"]
-  P -->|"scrape every 15s"| K["kubelet cAdvisor"]
-  P -->|"scrape every 15s"| D["CoreDNS"]
-```
+![Diagram: Prometheus pulls metrics from node-exporter, from the kubelet cAdvisor endpoint through the API server, and from CoreDNS](images/prometheus-pull.svg)
 
-The diagram shows that Prometheus starts every connection. The exporters only answer.
+The drawing shows that Prometheus starts every connection. The exporters only answer, and each scrape also produces one `up` sample for its target.
+
+Prometheus decides what to pull, but each answer comes with a type that decides how you may read it.
 
 ## Metric types
 
@@ -25,7 +22,7 @@ Every metric has a type, and the type decides how you query it.
 - A gauge goes up and down. The number of connections in the conntrack table, the connection tracking table of the Linux kernel, is a gauge.
 - A histogram counts observations in buckets. It is used for durations, for example how long DNS queries take.
 
-A counter alone says little: a value of 48,000,000 bytes could be one busy hour or one year of idle traffic. The useful number is how fast it grows, and the next part shows how to compute it.
+A counter alone says little: a value of 48,000,000 bytes could be one busy hour or one year of idle traffic. The useful number is how fast it grows. Network counters come from two programs in a cluster, one for nodes and one for pods.
 
 ## Node network metrics
 
@@ -38,13 +35,15 @@ Its network collector reads `/proc/net/dev` and publishes one series per interfa
 - `node_network_receive_errs_total` and `node_network_transmit_errs_total`: packets that the interface marked as faulty.
 - `node_network_receive_drop_total` and `node_network_transmit_drop_total`: packets that the kernel or the driver dropped.
 
+These counters describe the whole node interface, which raises the question of which pod caused the traffic.
+
 ## Pod network metrics
 
 node-exporter shows the total for an interface. It does not say which pod used the traffic. cAdvisor does. cAdvisor is a container metrics collector that is built into the kubelet, the agent that runs on every node. The kubelet publishes the cAdvisor metrics on the path `/metrics/cadvisor` of its secure port. Prometheus reaches that path through the Kubernetes API server in this playground.
 
 For each pod, cAdvisor reads the counters of the pod's network namespace. The metrics carry the labels `namespace`, `pod` and `interface`. The main ones are `container_network_receive_bytes_total`, `container_network_transmit_bytes_total`, `container_network_receive_errors_total` and `container_network_receive_packets_dropped_total`.
 
-## Try it
+## Reading the counters in the playground
 
 Start with the targets. The commands send queries from the `shuttle` pod, which has `curl`, to the Prometheus Service.
 
@@ -73,7 +72,7 @@ kubectl -n starfleet exec shuttle -- curl -s -G http://prometheus.monitoring.svc
   --data-urlencode 'query=container_network_receive_bytes_total{namespace="starfleet"}'
 ```
 
-The result lists the pods `fetcher`, `files` and `shuttle` with the `interface` label. The same pod can appear with more than one interface, and the next part shows how to add them up.
+The result lists the pods `fetcher`, `files` and `shuttle` with the `interface` label. The same pod can appear with more than one interface, so a per-pod number needs the series added up.
 
 You now know where the numbers come from: the kernel counts, node-exporter and cAdvisor publish, and Prometheus pulls. The open question is how to turn a growing counter into a number that tells you whether the network is healthy.
 

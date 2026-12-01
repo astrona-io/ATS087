@@ -1,33 +1,41 @@
 # Proxy, Conntrack And Saturation Metrics
 
-A network can be healthy on every error counter and still be slow, because a link, a queue or a table is full. Saturation metrics show how close a resource is to its limit. This module explains how to judge a node network with the USE method, how to read TCP retransmissions, how to watch the connection tracking table, and which metrics kube-proxy publishes.
+A network can be clean on every error counter and still be slow. A link can be full, a queue can be long, or a kernel table can be out of space. Saturation metrics show how close a resource is to its limit, and they often explain a slow network when nothing else does.
 
-Keep one sentence in mind: **utilization says how busy a resource is, saturation says that work is waiting, and errors say that work failed.**
+Three words guide this module. Utilization says how busy a resource is. Saturation says that work is waiting. Errors say that work failed. This checklist is called the USE method, and you apply it to a node network from the interface up to the kernel tables that Kubernetes Services depend on.
 
-The module has four parts: the USE method for a node interface, retransmissions and the TCP counters, the conntrack table, and the metrics of kube-proxy.
+In this module, you also read the TCP counters of a node, watch the connection tracking table, and learn which metrics kube-proxy publishes and why Prometheus often cannot reach them.
 
-## Learning objectives
+## What you will learn
 
-After this module you can:
+After this module, you can:
 
-- Apply the USE method (utilization, saturation, errors) to a network interface.
-- Compute link utilization from a byte rate and the link speed.
-- Explain what a TCP retransmission is and compute the retransmission ratio.
-- Read the usage of the conntrack table and say what happens when it is full.
-- Name the metrics that kube-proxy publishes and how to reach its metrics endpoint.
+- apply the USE method (utilization, saturation, errors) to a network interface;
+- compute link utilization from a byte rate and the link speed;
+- explain what a TCP retransmission is and compute the retransmission ratio;
+- read the usage of the conntrack table and say what happens when it is full;
+- name the metrics that kube-proxy publishes and say how to reach its metrics endpoint.
+
+## How the module is laid out
+
+You start with **The USE Method For A Network Interface**, which checks one node interface for utilization, saturation and errors. **TCP Retransmissions And Segment Counters** looks one layer higher, at the segments that TCP has to send again. **The Conntrack Table** explains the kernel table that remembers every connection, and what happens when it is full. **Metrics Of kube-proxy** ends the module with the component that programs Service routing on each node.
+
+A lab follows the last part, so you can record the saturation signals of a node yourself.
 
 ## Before you start
 
-You need the basics of Prometheus queries: `rate()` and `sum by`. Each part explains the new metrics before it uses them.
+You should be able to write a PromQL query with `rate()` and `sum by`. Each part explains its new metrics before it uses them.
 
-Your playground is a single-node kind cluster running Kubernetes 1.35.
+## Your playground
+
+Your playground is a `kind` cluster that runs Kubernetes v1.35 on a single node. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
 | `monitoring` | Deployment `prometheus` and Service `prometheus` | The Prometheus server on port 9090 |
-| `monitoring` | DaemonSet `node-exporter` | Exports the network counters of each node |
+| `monitoring` | DaemonSet `node-exporter` | Publishes the network counters of each node |
 | `starfleet` | Deployment `files`, Deployment `fetcher`, Pod `shuttle` | A web server, a client that downloads from it, and a pod with `curl` for sending queries |
 
-`kubectl` already points at the playground cluster. Launch the playground now and keep it running while you read the parts:
+`kubectl` already points at the playground cluster. Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

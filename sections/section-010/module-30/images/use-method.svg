@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">The USE method for a network interface</title>
+  <desc id="desc">Three questions for one node interface. Utilization: how busy is it, measured as the rate of node_network_receive_bytes_total divided by node_network_speed_bytes. Saturation: is work waiting, shown by node_network_receive_drop_total and node_network_transmit_drop_total and the transmit queue. Errors: is work failing, shown by node_network_receive_errs_total and node_network_transmit_errs_total.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .sep { stroke: #d5dae1; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="30" y="110" width="150" height="70" rx="8"/>
+  <text class="strong" x="105" y="140" text-anchor="middle">node interface</text>
+  <text class="code" x="105" y="162" text-anchor="middle">device="eth0"</text>
+  <path class="line" d="M180 130 L250 60" marker-end="url(#arrow)"/>
+  <path class="line" d="M180 145 H250" marker-end="url(#arrow)"/>
+  <path class="line" d="M180 160 L250 230" marker-end="url(#arrow)"/>
+
+  <rect class="ok" x="254" y="30" width="556" height="64" rx="8"/>
+  <text class="strong" x="270" y="54">Utilization: how busy is the link?</text>
+  <text class="code" x="270" y="78">rate(node_network_receive_bytes_total) / node_network_speed_bytes</text>
+
+  <rect class="ask" x="254" y="113" width="556" height="64" rx="8"/>
+  <text class="strong" x="270" y="137">Saturation: is work waiting?</text>
+  <text class="code" x="270" y="161">node_network_*_drop_total, node_network_transmit_queue_length</text>
+
+  <rect class="drop" x="254" y="196" width="556" height="64" rx="8"/>
+  <text class="strong" x="270" y="220">Errors: is work failing?</text>
+  <text class="code" x="270" y="244">node_network_receive_errs_total, node_network_transmit_errs_total</text>
+
+  <text class="label" x="30" y="288">High utilization with drops points to a full link. Errors with low utilization point to a fault.</text>
+</svg>

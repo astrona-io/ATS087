@@ -1,0 +1,127 @@
+# Knowledge check for module 40 of section 010. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-010-04
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-40
+  title: Golden Signals, SLO Alerts And Alertmanager
+placement:
+  position: after
+  reading: sections/section-010/module-40/course-100-summary.md
+questions:
+- id: ats087-010-n-07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the golden signals
+  source_readings:
+  - sections/section-010/module-40/course-010-the-four-golden-signals.md
+  prompt: Which list holds the four golden signals?
+  options:
+  - id: a
+    text: Rate, errors, duration and utilization
+    explanation: Not correct.
+  - id: b
+    text: Requests, responses, retries and timeouts
+    explanation: Not correct.
+  - id: c
+    text: Latency, traffic, errors and saturation
+    explanation: Correct. The four golden signals are latency, traffic, errors and saturation.
+  - id: d
+    text: Latency, throughput, uptime and cost
+    explanation: Not correct.
+  correct_option: c
+  explanation: Correct. The four golden signals are latency, traffic, errors and saturation.
+- id: ats087-010-n-08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: State of an alert
+  source_readings:
+  - sections/section-010/module-40/course-020-alert-rules-with-labels-and-durations.md
+  prompt: 'An alert expression has been true for 30 seconds and the rule has for: 2m. What state does the alert have?'
+  options:
+  - id: a
+    text: firing
+    explanation: Not correct.
+  - id: b
+    text: inactive
+    explanation: Not correct.
+  - id: c
+    text: resolved
+    explanation: Not correct.
+  - id: d
+    text: pending
+    explanation: Correct. The alert is pending until the for time has passed, and only firing alerts go to Alertmanager.
+  correct_option: d
+  explanation: Correct. The alert is pending until the for time has passed, and only firing alerts go to Alertmanager.
+- id: ats087-010-n-09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the burn rate
+  source_readings:
+  - sections/section-010/module-40/course-030-service-level-objectives-and-burn-rates.md
+  prompt: What does a burn rate of 1 mean?
+  options:
+  - id: a
+    text: The error budget is used exactly over the whole SLO period
+    explanation: Correct. A burn rate of 1 uses the whole budget at the end of the period. Higher values use it faster.
+  - id: b
+    text: The service has no errors
+    explanation: Not correct.
+  - id: c
+    text: The budget is used in one hour
+    explanation: Not correct.
+  - id: d
+    text: The alert fires at once
+    explanation: Not correct.
+  correct_option: a
+  explanation: Correct. A burn rate of 1 uses the whole budget at the end of the period. Higher values use it faster.
+- id: ats087-010-n-10
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Routing in Alertmanager
+  source_readings:
+  - sections/section-010/module-40/course-040-routing-alerts-with-alertmanager.md
+  prompt: Which Alertmanager feature mutes an alert while another alert is firing?
+  options:
+  - id: a
+    text: Silence
+    explanation: Not correct.
+  - id: b
+    text: Inhibition
+    explanation: Correct. An inhibition rule mutes an alert while a matching source alert fires. A silence mutes by matchers for a time.
+  - id: c
+    text: Grouping
+    explanation: Not correct.
+  - id: d
+    text: group_wait
+    explanation: Not correct.
+  correct_option: b
+  explanation: Correct. An inhibition rule mutes an alert while a matching source alert fires. A silence mutes by matchers for a time.
+- id: ats087-010-q22
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain how Alertmanager chooses a route for an alert
+  source_readings:
+  - sections/section-010/module-40/course-040-routing-alerts-with-alertmanager.md
+  prompt: 'The root route has the receiver `team-chat` and one child route with the matcher `severity="page"` and the receiver `on-call`. A rule sends an alert with the label `severity: Page`. Which receiver gets it?'
+  options:
+  - id: a
+    text: '`team-chat`, because the matcher compares the exact value and `Page` is not `page`, so the alert stays on the root route.'
+    explanation: Correct. No child route matches, so the root route and its default receiver handle the alert.
+  - id: b
+    text: '`on-call`, because matchers ignore upper and lower case.'
+    explanation: Not correct. The matcher compares the exact string, so `Page` does not match `page`.
+  - id: c
+    text: Both receivers, because the child route does not set `continue`.
+    explanation: Not correct. `continue` only matters after a route matches, and here no child route matches.
+  - id: d
+    text: No receiver, because Alertmanager drops alerts that match no child route.
+    explanation: Not correct. An alert that matches no child route goes to the receiver of the root route.
+  correct_option: a
+  explanation: Correct. No child route matches, so the root route and its default receiver handle the alert.

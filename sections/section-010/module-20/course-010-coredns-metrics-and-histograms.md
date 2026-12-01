@@ -1,12 +1,14 @@
 # CoreDNS Metrics And Histograms
 
-DNS is the one network service that every pod uses before it can reach any other pod or Service. This part explains how a pod's DNS query is answered, which metrics CoreDNS publishes about it and how a histogram turns a stream of durations into a latency figure you can alert on.
+DNS is the one network service that every pod uses before it can reach any other pod or Service. When it slows down, every application slows down with it, and the pod network looks healthy the whole time. To measure DNS, you need to know how a pod's query is answered, which metrics CoreDNS publishes about it, and how a histogram turns a stream of durations into a latency figure you can alert on.
 
 ## How a pod resolves a name
 
 A pod's `/etc/resolv.conf` file points to the cluster DNS Service, and it lists search domains such as `starfleet.svc.cluster.local`, `svc.cluster.local` and `cluster.local`. When an application asks for the short name `files`, the resolver appends each search domain in order and sends one query per candidate until one succeeds. A name with fewer dots than the `ndots` option, which is 5 by default, goes through the search list first, so one lookup of an external name can create several queries.
 
 CoreDNS is a DNS server that is configured as a chain of plugins. The `kubernetes` plugin answers names of Services and pods from the Kubernetes API, and the `forward` plugin sends all other names to an upstream resolver. The `prometheus` plugin exposes the metrics on port 9153 at the path `/metrics`.
+
+Every query that CoreDNS answers ends with a code that says how it went.
 
 ## Response codes
 
@@ -16,7 +18,7 @@ Every DNS answer has a response code, abbreviated rcode. The three you meet most
 - NXDOMAIN: the name does not exist.
 - SERVFAIL: the server failed to answer, for example because an upstream resolver did not respond.
 
-A steady stream of NXDOMAIN answers is normal in Kubernetes, because the search list produces failed candidates before the correct one. A sudden rise, or a rise of SERVFAIL, is a signal.
+A steady stream of NXDOMAIN answers is normal in Kubernetes, because the search list produces failed candidates before the correct one. A sudden rise, or a rise of SERVFAIL, is a signal. CoreDNS counts these codes, together with the queries and their durations, in a small set of metrics.
 
 ## The CoreDNS metrics
 
@@ -26,6 +28,8 @@ The main metrics have the prefix `coredns_`.
 - `coredns_dns_responses_total`: a counter of answers, with the label `rcode`.
 - `coredns_dns_request_duration_seconds`: a histogram of the time to answer a query.
 - `coredns_forward_requests_total`: a counter of queries sent to the upstream resolver.
+
+The first two are counters that you already know how to turn into rates. The duration metric is a histogram, which needs a different kind of query.
 
 ## Histograms
 
@@ -39,16 +43,11 @@ histogram_quantile(0.99, sum by (le) (rate(coredns_dns_request_duration_seconds_
 
 The estimate is exact only at bucket bounds. Inside a bucket Prometheus assumes an even spread, so a wide bucket gives a rough answer. The average is simpler: divide the rate of `_sum` by the rate of `_count`.
 
-```mermaid
-flowchart LR
-  A["Pod"] -->|"query"| C["CoreDNS"]
-  C -->|"answer with rcode"| A
-  C -->|"port 9153"| P["Prometheus"]
-```
+![Diagram: cumulative histogram buckets, where each bucket with a larger le value also counts all faster observations, and the +Inf bucket equals the count](images/histogram-buckets.svg)
 
-The diagram shows that CoreDNS answers the pod and publishes the numbers for Prometheus at the same time.
+The drawing shows why the buckets only grow from left to right: each bucket counts every query at or below its bound, so a query of 3 ms is counted in every bucket from `le="0.004"` up to `+Inf`.
 
-## Try it
+## Measuring DNS in the playground
 
 The `fetcher` pod looks up the name `nosuch` every few seconds, so CoreDNS answers with NXDOMAIN at a steady rate.
 
@@ -82,7 +81,7 @@ kubectl -n starfleet exec shuttle -- curl -s -G http://prometheus.monitoring.svc
   --data-urlencode 'query=coredns_dns_request_duration_seconds_bucket'
 ```
 
-The values grow with `le`, which is what cumulative means. You can now measure DNS health by hand. Doing it by hand does not scale, so the next step is to let Prometheus evaluate a query on a schedule and act on the result.
+The values grow with `le`, which is what cumulative means. You can now measure DNS health by hand. Doing it by hand does not scale. The open question is how to make Prometheus evaluate a query on a schedule and act on the result.
 
 ## Common pitfalls
 

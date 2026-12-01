@@ -2,8 +2,6 @@
 
 CoreDNS answers every DNS query of the cluster and publishes metrics about them on port 9153. DNS health is a part of network health, because a slow or failing DNS server breaks applications even when the pod network works.
 
-## What you learned
-
 CoreDNS counts requests in `coredns_dns_requests_total` and answers in `coredns_dns_responses_total`, which carries the label `rcode`. NOERROR means a successful answer, NXDOMAIN means the name does not exist and SERVFAIL means the server failed. NXDOMAIN is common in Kubernetes because of search domains, so only a change in its rate matters.
 
 A histogram stores cumulative bucket counters with the label `le`, plus a sum and a count. The function `histogram_quantile()` estimates a percentile from the rate of the buckets, summed by `le`, and the estimate is only as exact as the bucket bounds.

@@ -1,10 +1,12 @@
 # Recording And Alerting Rules
 
-A query that you run by hand shows the state at one moment. A rule makes Prometheus run the query again and again and keep the result. This part explains the two kinds of rule, the format of a rule file, how Prometheus loads the file and how to check that an alert is working.
+A query that you run by hand shows the state at one moment, and only while you look. A rule makes Prometheus run the query again and again and keep the result. Prometheus knows two kinds of rule, and both live in the same kind of file, which Prometheus must load before anything happens.
 
 ## Rule groups
 
 Prometheus reads rules from files that the main configuration lists under `rule_files`. A file holds a list of groups. A group has a name, an optional `interval` and a list of rules. Prometheus evaluates the rules of one group one after another at the group interval, which defaults to the global evaluation interval. In this playground the rule file is stored in the ConfigMap `prometheus-rules` and mounted into the Prometheus pod.
+
+A group can hold either kind of rule. The simpler kind only stores a result.
 
 ## Recording rules
 
@@ -18,6 +20,8 @@ groups:
     expr: sum by (pod) (rate(container_network_receive_bytes_total[1m]))
 ```
 
+A recording rule never tells anyone anything. For that, you need the second kind.
+
 ## Alerting rules
 
 An alerting rule evaluates an expression and creates an alert for every series that the expression returns. An expression returns a series only where the condition is true, so a comparison such as `> 0` acts as the condition. An alert has a state:
@@ -25,6 +29,10 @@ An alerting rule evaluates an expression and creates an alert for every series t
 - inactive: the expression returns nothing.
 - pending: the expression returns a series, but the `for` duration has not passed yet.
 - firing: the condition has been true for at least the `for` duration.
+
+![Diagram: an alert moves from inactive to pending when the expression returns a series, from pending to firing when the for duration has passed, and back to inactive when the expression returns nothing](images/alert-states.svg)
+
+The drawing shows that a pending alert goes back to inactive, without firing, when the condition stops before the `for` duration ends.
 
 The `for` field keeps a short spike from firing the alert. The fields `labels` and `annotations` add data to the alert, such as a severity or a text for a person. Prometheus also exposes each pending or firing alert as the series `ALERTS`, with the labels `alertname` and `alertstate`.
 
@@ -41,15 +49,17 @@ groups:
       summary: CoreDNS is returning SERVFAIL answers
 ```
 
-Prometheus itself only evaluates the alert. Sending a notification to a person is the job of Alertmanager, a separate program that Prometheus pushes firing alerts to. This module does not use Alertmanager.
+Prometheus itself only evaluates the alert. Sending a notification to a person is the job of Alertmanager, a separate program that Prometheus pushes firing alerts to. This playground does not run Alertmanager, so the alert state in Prometheus is what you check.
 
 ## Loading a changed rule file
 
 Prometheus reads the rule files at start. To load a change without a restart, send an HTTP POST to the path `/-/reload`. The path only works when Prometheus runs with the flag `--web.enable-lifecycle`, which the playground uses. A ConfigMap that is mounted as a volume is updated by the kubelet after a delay of up to about a minute, so a reload sent right after the change can still read the old file. If the new file has an error, Prometheus keeps the old rules and answers the reload with an error.
 
+A reload that succeeds still does not prove that the new rule is there.
+
 You can read the loaded rules from `/api/v1/rules`. Each rule shows its `health`, which is `ok` when the last evaluation worked, and for alerting rules its `state`.
 
-## Try it
+## Loading a DNS alert in the playground
 
 The example saves a new rule group in the ConfigMap, reloads Prometheus and reads the state. It keeps the existing group.
 

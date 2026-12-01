@@ -1,42 +1,34 @@
 # Analyzing Network Health Using Metrics
 
-This section explains how to judge the health of a cluster network from metrics. It covers where network counters come from, how to turn a counter into a rate, how to read errors and drops, how CoreDNS reports DNS health and how a Prometheus rule turns a measurement into an alert.
+Picture a cluster where every pod is running and every Service has endpoints, yet users say the application is slow. Nothing is broken in a way that `kubectl get pods` can show. A node interface may drop packets, the connection tracking table may be almost full, or the cluster DNS server may answer more slowly than before.
 
-Each module has a landing page, reading parts and a summary. The readings use a private playground for hands-on steps. Each module has one graded lab, and the section ends with a capstone lab and a knowledge check.
+Metrics show these problems. A metric is a number that a program publishes and a monitoring server collects at fixed intervals. Prometheus is the monitoring server in this course. It collects network counters from the nodes, the pods and CoreDNS, the cluster DNS server, and it can raise an alert when a value goes wrong.
 
-## Modules
+Network counters are easy to misread. A counter only grows, so its raw value says little about the network now. A good health check turns counters into rates, compares losses with traffic, and states in a rule when a value is bad enough to tell a person. In this section, you learn to do that.
 
-**Network Metrics From Nodes And Pods**
+## What you will learn
 
-- Explain how Prometheus pulls metrics and what the `up` metric shows.
-- Tell a counter, a gauge and a histogram apart.
-- Name the exporters for node and pod network metrics.
-- Write a PromQL query that turns a counter into a rate and groups it by pod.
-- Read errors and drops and find the pod with the highest receive rate.
+The section moves from one counter to an alert that reaches the right person:
 
-**DNS Metrics And Alert Rules**
+- **Network Metrics From Nodes And Pods.** How Prometheus collects metrics, which exporters publish the network counters of a node and of a pod, and how PromQL turns a counter into a rate, a ranking and a loss ratio.
+- **DNS Metrics And Alert Rules.** The metrics that CoreDNS publishes about every query, how a histogram gives a latency percentile, and how recording rules and alerting rules make Prometheus watch a value for you.
+- **Proxy, Conntrack And Saturation Metrics.** How to check a node network for utilization, saturation and errors, how to read TCP retransmissions, how to watch the conntrack table, and where the metrics of kube-proxy come from.
+- **Golden Signals, SLO Alerts And Alertmanager.** The four signals to watch for any service, how to write an alert from a service level objective, and how Alertmanager groups, routes, silences and inhibits alerts.
 
-- Name the CoreDNS metrics for requests, response codes and durations.
-- Compute a latency quantile from a histogram.
-- Write a recording rule and an alerting rule.
-- Reload the rules of a running Prometheus server and check their state.
+## How this section works
 
-**Proxy, Conntrack And Saturation Metrics**
+Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.35 with Prometheus already installed. Start it from the first page of the module and keep it running while you read, because every page has queries to try.
 
-- Apply the USE method (utilization, saturation, errors) to a network interface.
-- Compute link utilization from a byte rate and the link speed.
-- Explain what a TCP retransmission is and compute the retransmission ratio.
-- Read the usage of the conntrack table and say what happens when it is full.
-- Name the metrics that kube-proxy publishes and how to reach its metrics endpoint.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check, and the section ends with a capstone lab that combines the skills.
 
-**Golden Signals, SLO Alerts And Alertmanager**
+## By the end of this section
 
-- Name the four golden signals and the CoreDNS metric for each.
-- Write an alert rule with a `for` duration, labels and annotations.
-- Explain a service level objective, an error budget and a burn rate.
-- Describe how Alertmanager groups, routes, silences and inhibits alerts.
-- Read the state of an alert from the Prometheus API.
+You will be able to:
 
-## Labs and quiz
-
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+- explain how Prometheus pulls metrics and use the `up` metric to find a failed scrape;
+- turn a network counter into a rate with `rate()`, group it with `sum by` and rank it with `topk`;
+- read the errors and drops of an interface and compare them with the traffic;
+- compute a DNS latency percentile from a CoreDNS histogram;
+- write a recording rule and an alerting rule, reload Prometheus and read the alert state;
+- judge a node network by utilization, saturation, TCP retransmissions and conntrack usage;
+- write an alert from a service level objective and route it with Alertmanager.
