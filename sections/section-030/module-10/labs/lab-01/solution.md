@@ -1,74 +1,86 @@
----
-draft: true
-exam_objectives:
-- Auditing Traffic with Logs
----
-# Enable And Read CoreDNS Query Logs: Solution
+# Enable And Read CoreDNS Query Logs — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one change to the Corefile and one report ConfigMap. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-087-lab-030-01-01)"
-```
+## Step 1: look at the starting state
 
-## Step 1: Add the log plugin
-
-Print the current Corefile and look at the server block that starts with `.:53`.
+Read the Corefile and find the client pod and its address:
 
 ```sh
 kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}'
+kubectl -n starfleet-087-030-01-01 get pods -o wide
 ```
 
-Open the ConfigMap and add a line with only `log` below the line `errors`. Keep the rest of the Corefile as it is.
+The server block `.:53 { ... }` lists the plugins CoreDNS runs for every query. There is no `log` line, so CoreDNS writes nothing about the queries it answers.
+
+## Step 2: enable the log plugin (check `log-plugin-enabled`)
+
+Open the ConfigMap in your editor:
 
 ```sh
 kubectl -n kube-system edit configmap coredns
 ```
 
-The `reload` plugin checks the Corefile periodically and loads the new version without a restart. CoreDNS logs a reload message when it does. Wait a minute or two, then continue.
+Add one line with the word `log` right below `errors`, with the same indent, and save:
 
-## Step 2: Read the NXDOMAIN lines
+```text
+    errors
+    log
+```
 
-Each log line has the fields client address and port, query ID, the quoted query (type, class, name, protocol, size, flags), the response code, response flags, response size and duration. Filter on the response code:
+The `log` plugin writes one line per query to the standard output of the CoreDNS pods. You do not restart CoreDNS: the kubelet updates the mounted Corefile and the `reload` plugin loads it. This takes up to about two minutes. Watch for the reload message:
 
 ```sh
-kubectl -n kube-system logs -l k8s-app=kube-dns --tail=200 --prefix=false | grep NXDOMAIN
+kubectl -n kube-system logs -l k8s-app=kube-dns --tail=20 --prefix=false
 ```
 
-The names that start with `nosuch` are the failed queries. The part before the first dash of each line is the client address and port. Several names appear for one lookup, because the resolver of the pod tries each entry of its search path in turn.
+## Step 3: find a name answered with NXDOMAIN (check `nxdomain-name-recorded`)
 
-## Step 3: Find the pod behind the address
-
-The address in the log line is the pod IP of the client. Read the pod IP of `fetcher` and compare.
+Each log line starts with `[INFO]`, then the client address and port, then the question in double quotes, then the answer code. Search for the NXDOMAIN answers to `fetcher`'s name:
 
 ```sh
-kubectl -n starfleet get pod -l app=fetcher -o jsonpath='{.items[0].status.podIP}'
+kubectl -n kube-system logs -l k8s-app=kube-dns --tail=500 --prefix=false | grep NXDOMAIN | grep nosuch
 ```
 
-## Step 4: Save the report
+The question part reads `"A IN <name> udp ..."` or `"AAAA IN <name> udp ..."`. The pod looked up the short name `nosuch`, and its resolver added each search domain of the pod in turn, so you see full names that end with a dot, such as `nosuch.starfleet-087-030-01-01.svc.cluster.local.`. Pick one of them and keep the trailing dot.
 
-Use the first NXDOMAIN name that starts with `nosuch` and the pod IP. Replace the two placeholders and save this as `dns-audit.yaml`:
+## Step 4: record the client and write the report (checks `nxdomain-name-recorded` and `client-ip-recorded`)
 
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: dns-audit
-  namespace: starfleet
-data:
-  nxdomain-name: <NAME>
-  client-ip: <POD_IP>
-```
-
-Apply it:
+The address at the start of the NXDOMAIN lines is the pod IP of `fetcher`. Compare it with the pod itself:
 
 ```sh
-kubectl apply -f dns-audit.yaml
+FETCHER_IP=$(kubectl -n starfleet-087-030-01-01 get pods -l app=fetcher -o jsonpath='{.items[0].status.podIP}')
+echo "$FETCHER_IP"
 ```
 
-Submit with `astrona submit -c sections/section-030/module-10/labs/lab-01`. When you finish, remove the environment with `astrona destroy ats-087-lab-030-01-01`.
+Write both values into the report. Replace the name with the one you found in Step 3:
+
+```sh
+kubectl -n starfleet-087-030-01-01 create configmap dns-audit \
+  --from-literal=nxdomain-name=nosuch.starfleet-087-030-01-01.svc.cluster.local. \
+  --from-literal=client-ip="$FETCHER_IP"
+```
+
+## Step 5: test the report
+
+Read the report back and find its name in the log once more:
+
+```sh
+kubectl -n starfleet-087-030-01-01 get configmap dns-audit -o yaml
+kubectl -n kube-system logs -l k8s-app=kube-dns --tail=500 --prefix=false | grep NXDOMAIN | grep -F "$FETCHER_IP:"
+```
+
+The name in `nxdomain-name` must appear in one of those lines, and `client-ip` must equal the address at the start of them.
+
+## Step 6: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> CoreDNS runs two pods, and a query goes to either of them, so read the logs of both (use the label, not one pod name). If the log stays empty, the Corefile was not reloaded yet or the `log` line is outside the `.:53` block. A broken Corefile makes CoreDNS keep the old configuration and print an error, so read the logs after each change.
+> Do not restart or delete the CoreDNS pods to speed up the reload. The task forbids it, and the `reload` plugin picks up the change by itself.
+>
+> Do not drop the trailing dot of the name. The log prints the full name with the dot, and the check looks for exactly that text.
+>
+> Do not record the address of a CoreDNS pod or the Service address `10.96.0.10`. The client is the pod that asked, `fetcher`.

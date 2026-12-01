@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Enable And Read CoreDNS Query Logs (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-087-lab-030-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -14,31 +14,38 @@ runtime:
 bootstrap:
   init:
   - name: create-example-workloads
-    description: "Single-node kind cluster with the `probe` web server, the `edge` Envoy proxy and the `fetcher` client in `starfleet`, and the `drifter` client in `outpost`."
+    description: "Single-node kind cluster with the `probe` web server, the `edge` Envoy proxy and the `fetcher` client in `starfleet-087-030-01-01`, and the `drifter` client in `outpost-087-030-01-01`."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: log-plugin-enabled
-    description: "The Corefile of CoreDNS contains the log plugin"
+    description: "The Corefile in the ConfigMap coredns enables the log plugin in its server block"
     type: file
     source: validation/validate-log-plugin-enabled.sh
-    hint: "Add a line with the word log to the server block in the ConfigMap coredns in kube-system."
+    points: 1
   - name: nxdomain-name-recorded
-    description: "The report holds a name that CoreDNS answered with NXDOMAIN in its logs"
+    description: "The ConfigMap dns-audit holds, with its trailing dot, a name that the CoreDNS logs show answered with NXDOMAIN to the fetcher pod"
     type: file
     source: validation/validate-nxdomain-name-recorded.sh
-    hint: "Read the CoreDNS logs and look for lines that end the query part with NXDOMAIN."
+    points: 1
   - name: client-ip-recorded
-    description: "The report holds the pod IP address of the client that sent the NXDOMAIN queries"
+    description: "The ConfigMap dns-audit holds the pod IP address of fetcher, the client that sent those queries"
     type: file
     source: validation/validate-client-ip-recorded.sh
-    hint: "The log line starts with the address and the port of the client. Compare it with the pod IP of fetcher."
-teardown:
-  keepCluster: false
+    points: 1

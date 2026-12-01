@@ -1,18 +1,18 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-087-030-cap
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: outpost
+  name: outpost-087-030-cap
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: probe
-  namespace: starfleet
+  namespace: starfleet-087-030-cap
 spec:
   replicas: 1
   selector:
@@ -37,7 +37,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: probe
-  namespace: starfleet
+  namespace: starfleet-087-030-cap
 spec:
   selector:
     app: probe
@@ -49,7 +49,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: edge-envoy
-  namespace: starfleet
+  namespace: starfleet-087-030-cap
 data:
   envoy.yaml: |
     static_resources:
@@ -100,14 +100,14 @@ data:
             - endpoint:
                 address:
                   socket_address:
-                    address: probe.starfleet.svc.cluster.local
+                    address: probe.starfleet-087-030-cap.svc.cluster.local
                     port_value: 9898
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: edge
-  namespace: starfleet
+  namespace: starfleet-087-030-cap
 spec:
   replicas: 1
   selector:
@@ -136,7 +136,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: edge
-  namespace: starfleet
+  namespace: starfleet-087-030-cap
 spec:
   selector:
     app: edge
@@ -148,7 +148,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: fetcher
-  namespace: starfleet
+  namespace: starfleet-087-030-cap
 spec:
   replicas: 1
   selector:
@@ -165,13 +165,13 @@ spec:
         command:
         - sh
         - -c
-        - "while true; do curl -s -o /dev/null -m 2 http://nosuch/; curl -s -o /dev/null http://edge.starfleet.svc.cluster.local:8080/; sleep 3; done"
+        - "while true; do curl -s -o /dev/null -m 2 http://nosuch/; curl -s -o /dev/null http://edge.starfleet-087-030-cap.svc.cluster.local:8080/; sleep 3; done"
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: drifter
-  namespace: outpost
+  namespace: outpost-087-030-cap
   labels:
     app: drifter
 spec:
@@ -181,4 +181,4 @@ spec:
     command:
     - sh
     - -c
-    - "while true; do curl -s -o /dev/null http://edge.starfleet.svc.cluster.local:8080/admin; sleep 4; done"
+    - "while true; do curl -s -o /dev/null http://edge.starfleet-087-030-cap.svc.cluster.local:8080/admin; sleep 4; done"

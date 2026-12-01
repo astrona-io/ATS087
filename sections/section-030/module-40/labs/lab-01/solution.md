@@ -1,53 +1,83 @@
----
-draft: true
-exam_objectives:
-- Auditing Traffic with Logs
----
-# Trace One Denied Request Through The Proxy Log: Solution
+# Trace One Denied Request Through The Proxy Log — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab by sending one request with your own request ID, finding its line in the proxy log and writing one report ConfigMap. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-087-lab-030-04-01)"
-```
+## Step 1: look at the starting state
 
-## Step 1: Send the request
+Read a few lines of the proxy log:
 
 ```sh
-kubectl -n outpost exec drifter -- curl -s -o /dev/null -H 'x-request-id: audit-ats087-0001' http://edge.starfleet.svc.cluster.local:8080/admin
+kubectl -n starfleet-087-030-04-01 logs deployment/edge --tail=5
 ```
 
-## Step 2: Find the line
+Each line is in the default text format. The first quoted field is the request: method, path and protocol. The code right after it is the response code. A later quoted field holds the `x-request-id` header, which Envoy fills with a random ID when the client sends none.
+
+## Step 2: send the request and record its ID (check `request-line-in-log`)
+
+Send one request from `drifter` with your own ID:
 
 ```sh
-kubectl -n starfleet logs deployment/edge --tail=2000 | grep audit-ats087-0001
+kubectl -n outpost-087-030-04-01 exec drifter -- curl -s -o /dev/null -w '%{http_code}\n' \
+  -H 'x-request-id: audit-ats087-0001' \
+  http://edge.starfleet-087-030-04-01.svc.cluster.local:8080/admin
 ```
 
-The line holds the quoted method and path, the response code right after it, and the identifier in the quoted field.
-
-## Step 3: Save the record
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: audit-record
-  namespace: starfleet
-data:
-  request-id: audit-ats087-0001
-  request-path: /admin
-  response-code: '403'
-```
-
-Save this as `audit-record.yaml` and apply it:
+`curl` prints the code it got back. Then find the log line of that request:
 
 ```sh
-kubectl apply -f audit-record.yaml
+kubectl -n starfleet-087-030-04-01 logs deployment/edge | grep audit-ats087-0001
 ```
 
-Submit with `astrona submit -c sections/section-030/module-40/labs/lab-01`. When you finish, remove the environment with `astrona destroy ats-087-lab-030-04-01`.
+The line holds your ID in double quotes, because the proxy kept the header the client sent.
+
+## Step 3: read the response code from the log (check `response-code-matches-log`)
+
+Split the line at the double quotes. The third part starts with the response code:
+
+```sh
+LINE=$(kubectl -n starfleet-087-030-04-01 logs deployment/edge | grep audit-ats087-0001 | tail -n 1)
+CODE=$(printf '%s\n' "$LINE" | awk -F'"' '{print $3}' | awk '{print $1}')
+echo "$CODE"
+```
+
+## Step 4: read the path from the log (check `request-path-matches-log`)
+
+The second part is the quoted request. Its second word is the path:
+
+```sh
+REQUEST_PATH=$(printf '%s\n' "$LINE" | awk -F'"' '{print $2}' | awk '{print $2}')
+echo "$REQUEST_PATH"
+```
+
+## Step 5: write the report (checks `request-line-in-log`, `response-code-matches-log` and `request-path-matches-log`)
+
+```sh
+kubectl -n starfleet-087-030-04-01 create configmap audit-record \
+  --from-literal=request-id=audit-ats087-0001 \
+  --from-literal=request-path="$REQUEST_PATH" \
+  --from-literal=response-code="$CODE"
+```
+
+## Step 6: test the report
+
+Put the report next to the log line:
+
+```sh
+kubectl -n starfleet-087-030-04-01 get configmap audit-record -o yaml
+printf '%s\n' "$LINE"
+```
+
+The ID, the path and the code in the report must be the ones in that line.
+
+## Step 7: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Send the request before you submit, or the log has no line with the identifier. The log shows only the last lines, so run the check soon after the request. Quote `403` in YAML.
+> Do not use a variable named `PATH` for the path. It replaces the search path of your shell, and the next command is not found.
+>
+> Do not write the values without sending the request first. The check looks for the line with your ID in the log, and a report without it fails.
+>
+> Do not treat the request ID as proof of who sent the request. Any client can send any ID; it helps you search, not prove the source.
