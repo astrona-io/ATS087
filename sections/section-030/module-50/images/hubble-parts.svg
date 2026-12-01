@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Where Hubble flows come from and where they go</title>
+  <desc id="desc">On each node, the Cilium agent sees the packets of its pods and its Hubble server keeps the recent flows of that node only. The hubble command inside an agent pod reads that one node. Hubble Relay asks the Hubble server of every node and offers all flows in one place, and the Hubble UI reads from Relay. When Hubble metrics are on, each agent also serves counters on port 9965, which Prometheus scrapes through the hubble-metrics Service.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .box, .ask, .ok { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="20" y="20" width="400" height="190" rx="10"/>
+  <text class="label" x="36" y="43">Node 1</text>
+  <rect class="frame" x="440" y="20" width="400" height="190" rx="10"/>
+  <text class="label" x="456" y="43">Node 2</text>
+
+  <rect class="box" x="40" y="58" width="160" height="40" rx="8"/>
+  <text x="120" y="83" text-anchor="middle">pods of node 1</text>
+  <rect class="box" x="460" y="58" width="160" height="40" rx="8"/>
+  <text x="540" y="83" text-anchor="middle">pods of node 2</text>
+
+  <rect class="ask" x="40" y="120" width="360" height="72" rx="8"/>
+  <text x="56" y="143"><tspan class="code strong">cilium-agent</tspan> with its Hubble server</text>
+  <text class="code" x="56" y="166">hubble observe</text>
+  <text x="182" y="166">reads this node only</text>
+  <text class="code" x="56" y="184">:4244 flows</text>
+  <text class="code" x="182" y="184">:9965 metrics</text>
+  <rect class="ask" x="460" y="120" width="360" height="72" rx="8"/>
+  <text x="476" y="143"><tspan class="code strong">cilium-agent</tspan> with its Hubble server</text>
+  <text class="code" x="476" y="166">hubble observe</text>
+  <text x="602" y="166">reads this node only</text>
+  <text class="code" x="476" y="184">:4244 flows</text>
+  <text class="code" x="602" y="184">:9965 metrics</text>
+
+  <path class="line" d="M120 98 V118" marker-end="url(#arrow)"/>
+  <path class="line" d="M540 98 V118" marker-end="url(#arrow)"/>
+  <text class="label" x="210" y="112">packets and verdicts</text>
+
+  <path class="okline" d="M160 192 V262 H268" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M580 192 V262 H432" marker-end="url(#arrowok)"/>
+  <rect class="ok" x="270" y="240" width="160" height="44" rx="8"/>
+  <text class="code strong" x="350" y="267" text-anchor="middle">hubble-relay</text>
+  <text class="label" x="350" y="232" text-anchor="middle">asks every node</text>
+
+  <path class="okline" d="M350 284 V330" marker-end="url(#arrowok)"/>
+  <rect class="ok" x="270" y="332" width="160" height="44" rx="8"/>
+  <text class="code strong" x="350" y="359" text-anchor="middle">hubble-ui</text>
+  <text class="label" x="350" y="400" text-anchor="middle">service map and flow list in a browser</text>
+
+  <path class="line" d="M340 192 V214 H700 V330" marker-end="url(#arrow)"/>
+  <path class="line" d="M760 192 V214"/>
+  <rect class="box" x="560" y="332" width="280" height="44" rx="8"/>
+  <text x="700" y="359" text-anchor="middle"><tspan class="code">hubble-metrics</tspan> Service, Prometheus</text>
+  <text class="label" x="712" y="300">scrapes counters</text>
+</svg>

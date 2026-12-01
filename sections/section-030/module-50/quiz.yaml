@@ -1,0 +1,173 @@
+# Knowledge check for Auditing Network Flows With Hubble (section 030). Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats087-030-05
+course_id: ATS087
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-50
+  title: "Auditing Network Flows With Hubble"
+placement:
+  position: after
+  reading: sections/section-030/module-50/course-100-summary.md
+questions:
+  - id: ats087-030-05-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Read the verdict and drop reason of a flow"
+    source_readings:
+      - sections/section-030/module-50/course-010-cilium-and-the-hubble-flow-record.md
+    prompt: "A Hubble flow has the verdict `DROPPED` and the `drop_reason_desc` `POLICY_DENIED`. What does that tell you?"
+    options:
+      - id: a
+        text: "The destination pod answered with an HTTP 403 error."
+        explanation: "Not correct. A drop means the packet never reached the pod, so the pod sent no answer."
+      - id: b
+        text: "Cilium threw the packet away because a network policy does not allow it."
+        explanation: "Correct. `POLICY_DENIED` is the drop reason for traffic that no policy rule allows."
+      - id: c
+        text: "Cilium could not route the packet to another node."
+        explanation: "Not correct. A routing problem has another drop reason, not `POLICY_DENIED`."
+      - id: d
+        text: "Cilium let the packet pass but reported it for an audit."
+        explanation: "Not correct. That is the verdict `AUDIT`, used in policy audit mode."
+    correct_option: b
+    explanation: "Correct. `POLICY_DENIED` is the drop reason for traffic that no policy rule allows."
+  - id: ats087-030-05-q02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain which node records a flow"
+    source_readings:
+      - sections/section-030/module-50/course-010-cilium-and-the-hubble-flow-record.md
+      - sections/section-030/module-50/course-020-filtering-flows-with-hubble-observe.md
+    prompt: "An ingress NetworkPolicy blocks a client on node A from a server pod on node B. You run `kubectl -n kube-system exec ds/cilium -c cilium-agent -- hubble observe --verdict DROPPED` and see nothing. What is the most likely reason?"
+    options:
+      - id: a
+        text: "Hubble records only forwarded flows by default."
+        explanation: "Not correct. Hubble records dropped flows too; that is its main use in an audit."
+      - id: b
+        text: "`--verdict` accepts only lowercase values."
+        explanation: "Not correct. The verdict names are written in capitals, such as `DROPPED`."
+      - id: c
+        text: "NetworkPolicy drops are visible only in the Hubble UI."
+        explanation: "Not correct. The Hubble UI and `hubble observe` show the same flows."
+      - id: d
+        text: "`ds/cilium` picked the agent on node A, and the drop is recorded by the agent on node B."
+        explanation: "Correct. Each agent shows only its own node, and an ingress drop is recorded on the node of the receiving pod."
+    correct_option: d
+    explanation: "Correct. Each agent shows only its own node, and an ingress drop is recorded on the node of the receiving pod."
+  - id: ats087-030-05-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Filter flows by pod with hubble observe"
+    source_readings:
+      - sections/section-030/module-50/course-020-filtering-flows-with-hubble-observe.md
+    prompt: "The client pod `drifter` runs in the namespace `outpost`. Which filter shows the flows that it sends?"
+    options:
+      - id: a
+        text: "`--from-pod outpost/drifter`"
+        explanation: "Correct. The pod filters take `<namespace>/<pod>` as a prefix and `--from-pod` matches the source."
+      - id: b
+        text: "`--from-pod drifter`"
+        explanation: "Not correct. Without a namespace, the pod filters use the namespace `default`."
+      - id: c
+        text: "`--to-pod outpost/drifter`"
+        explanation: "Not correct. `--to-pod` matches flows whose destination is the pod."
+      - id: d
+        text: "`--namespace drifter`"
+        explanation: "Not correct. `--namespace` takes a namespace name, not a pod name."
+    correct_option: a
+    explanation: "Correct. The pod filters take `<namespace>/<pod>` as a prefix and `--from-pod` matches the source."
+  - id: ats087-030-05-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Print flows as JSON and find the drop reason field"
+    source_readings:
+      - sections/section-030/module-50/course-020-filtering-flows-with-hubble-observe.md
+    prompt: "You print dropped flows with `hubble observe --verdict DROPPED -o json` and pipe them to `jq`. Which path holds the drop reason?"
+    options:
+      - id: a
+        text: "`.verdict.reason`"
+        explanation: "Not correct. The verdict is a plain value such as `DROPPED`, without a reason inside it."
+      - id: b
+        text: "`.flow.l7.reason`"
+        explanation: "Not correct. `l7` holds HTTP, DNS or Kafka details and is empty for layer 3 and 4 flows."
+      - id: c
+        text: "`.flow.drop_reason_desc`"
+        explanation: "Correct. Each JSON line holds the flow under `flow`, and the drop reason is `drop_reason_desc`."
+      - id: d
+        text: "`.node_name.drop`"
+        explanation: "Not correct. `node_name` is the node that recorded the flow."
+    correct_option: c
+    explanation: "Correct. Each JSON line holds the flow under `flow`, and the drop reason is `drop_reason_desc`."
+  - id: ats087-030-05-q05
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the Hubble part that collects flows from every node"
+    source_readings:
+      - sections/section-030/module-50/course-010-cilium-and-the-hubble-flow-record.md
+      - sections/section-030/module-50/course-030-hubble-ui-and-flow-metrics.md
+    prompt: "Where does the Hubble UI read its flows from?"
+    options:
+      - id: a
+        text: "From the container logs of the application pods."
+        explanation: "Not correct. Flows come from the Cilium agents, not from application logs."
+      - id: b
+        text: "From Hubble Relay, which asks the Hubble server of every node."
+        explanation: "Correct. Relay collects the flows of all nodes, so the UI shows the whole cluster."
+      - id: c
+        text: "From Prometheus, through the `hubble-metrics` Service."
+        explanation: "Not correct. Prometheus holds counters, not individual flows."
+      - id: d
+        text: "Directly from the Cilium agent of the node that runs the UI pod."
+        explanation: "Not correct. That would show one node only; the UI uses Relay."
+    correct_option: b
+    explanation: "Correct. Relay collects the flows of all nodes, so the UI shows the whole cluster."
+  - id: ats087-030-05-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Turn on Hubble metrics in a running Cilium install"
+    source_readings:
+      - sections/section-030/module-50/course-030-hubble-ui-and-flow-metrics.md
+    prompt: "You ran `helm upgrade` with `--reuse-values --set hubble.metrics.enabled=\"{drop,flow}\"`. The ConfigMap `cilium-config` now lists the metrics, but port 9965 of the agents serves nothing. What is missing?"
+    options:
+      - id: a
+        text: "A NetworkPolicy that allows port 9965."
+        explanation: "Not correct. The metrics server is not started at all until the agents restart."
+      - id: b
+        text: "Hubble Relay must be restarted."
+        explanation: "Not correct. Each agent serves its own metrics; Relay does not serve metrics."
+      - id: c
+        text: "The metric names must be written as `hubble_drop_total` in the Helm value."
+        explanation: "Not correct. The Helm value takes the short names, such as `drop` and `flow`."
+      - id: d
+        text: "A restart of the Cilium agents, for example `kubectl -n kube-system rollout restart daemonset/cilium`."
+        explanation: "Correct. The agents read the metrics list when they start, and the chart does not roll them by default."
+    correct_option: d
+    explanation: "Correct. The agents read the metrics list when they start, and the chart does not roll them by default."
+  - id: ats087-030-05-q07
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Query Hubble drop metrics in Prometheus"
+    source_readings:
+      - sections/section-030/module-50/course-030-hubble-ui-and-flow-metrics.md
+    prompt: "Which PromQL query shows the rate of drops per second for each drop reason across all nodes?"
+    options:
+      - id: a
+        text: "`sum by (verdict) (rate(hubble_drop_total[2m]))`"
+        explanation: "Not correct. `hubble_drop_total` has no `verdict` label; that label belongs to `hubble_flows_processed_total`."
+      - id: b
+        text: "`hubble_drop_total{reason=\"DROPPED\"}`"
+        explanation: "Not correct. `DROPPED` is a verdict, not a drop reason, and a raw counter is not a rate."
+      - id: c
+        text: "`sum by (reason) (rate(hubble_drop_total[2m]))`"
+        explanation: "Correct. `hubble_drop_total` has the label `reason`, and `sum by` adds up the counters of every agent."
+      - id: d
+        text: "`rate(hubble_flows_processed_total[2m])`"
+        explanation: "Not correct. This counts all flows, forwarded and dropped, without the drop reason."
+    correct_option: c
+    explanation: "Correct. `hubble_drop_total` has the label `reason`, and `sum by` adds up the counters of every agent."

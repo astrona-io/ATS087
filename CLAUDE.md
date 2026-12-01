@@ -337,9 +337,13 @@ before bumping the node image.
   mounts the BPF filesystem on each node.
 
 Labs grade either live behaviour or a ConfigMap that the student writes and
-the grader compares with live values. The tracing labs use `jq` on the
-learner machine. The Jaeger `/api/traces` path is an internal API, and the
-Envoy span tag names are not documented as stable.
+the grader compares with live values. The tracing labs use `jq` and
+`python3` on the learner machine. Jaeger 2.22.0 removed the old search
+(`/api/traces?service=`) and `/api/services`: search with `/api/v3/traces`
+(`query.serviceName` plus a required `query.startTimeMin`/`query.startTimeMax`
+window) and list services with `/api/v3/services`. Fetching one trace by ID at
+`/api/traces/<id>` still works. The Envoy span tag names are not documented as
+stable.
 
 Example workload names use `bridge`, `scout`, `shuttle`, `probe`,
 `starfleet` and `outpost`. Do not copy Istio-specific images, ports or
