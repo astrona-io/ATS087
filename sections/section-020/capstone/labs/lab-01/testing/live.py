@@ -88,8 +88,11 @@ def key(data, name):
 
 def last_change(kind, name, namespace):
     """The newest managedFields time of an object: when it was last written."""
-    fields = get(kind, name, namespace)['metadata'].get('managedFields') or []
-    return max(item.get('time', '') for item in fields)
+    # kubectl get hides managedFields unless --show-managed-fields is set.
+    answer = json.loads(kubectl('-n', namespace, 'get', kind, name, '-o', 'json', '--show-managed-fields'))
+    times = [item['time'] for item in answer['metadata'].get('managedFields') or [] if item.get('time')]
+    assert times, 'The ' + kind + ' ' + name + ' in ' + namespace + ' shows no write time'
+    return max(times)
 
 
 def newest_ready_pod(namespace, app, since):

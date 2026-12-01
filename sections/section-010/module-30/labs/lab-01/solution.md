@@ -44,7 +44,7 @@ kubectl -n starfleet-087-010-03-01 exec shuttle -- curl -s -G http://prometheus.
   --data-urlencode 'query=count(up == 1)'
 ```
 
-The second element of `value` is the number. The **Status** and **Target health** page of the **Prometheus** tab shows the same targets.
+The second element of `value` is the number. The **Status** and **Target health** page of the **Prometheus** tab shows the same targets. Right after the start, some targets may not be scraped yet: wait until every target on that page shows **UP**, then run the query again and use that number.
 
 ## Step 5: write the report
 
