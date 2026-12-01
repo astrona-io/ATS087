@@ -17,6 +17,8 @@ export KUBECONFIG="$(astrona kubeconfig ats-087-playground-010-04)"
 | `starfleet` | Deployment `files`, Deployment `fetcher`, Pod `shuttle` | A web server, a client that downloads from it, and a pod with `curl` for sending queries |
 | `kube-system` | Deployment `coredns` | The cluster DNS server, with metrics on port 9153 |
 
+The **Prometheus** browser tab opens the web interface of the Prometheus server, forwarded from the Service `prometheus` in `monitoring`. Use its query page to run PromQL and see the result as a table or a graph, and its **Status** pages to see the targets, rules and alerts. The same queries also work from `shuttle` with `curl`, which shows the raw JSON answer of the HTTP API.
+
 ## Practice tasks
 
 - Query the request rate of CoreDNS with `sum(rate(coredns_dns_requests_total[2m]))`.

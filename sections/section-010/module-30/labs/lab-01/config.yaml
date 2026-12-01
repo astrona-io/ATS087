@@ -1,44 +1,64 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Record The Saturation Signals Of A Node (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-087-lab-010-03-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
     image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+  portForwards:
+  - name: prometheus
+    resource: svc/prometheus
+    namespace: monitoring-087-010-03-01
+    hostPort: 29090
+    targetPort: 9090
+    scheme: http
+    description: Prometheus web interface for queries, rules and alerts
 bootstrap:
   init:
-  - name: create-example-workloads
-    description: "Single-node kind cluster with Prometheus, node-exporter and CoreDNS metrics, and the example workloads in `starfleet`: the `files` web server, the `fetcher` client and the `shuttle` pod with curl."
+  - name: seed-lab
+    description: "Prometheus, node-exporter and CoreDNS metrics in monitoring-087-010-03-01; the files web server, the fetcher client and the shuttle pod in starfleet-087-010-03-01."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: conntrack-limit-metric-recorded
-    description: "The report names the metric for the conntrack table size"
+    description: "The ConfigMap saturation-report names node_nf_conntrack_entries_limit, the size of the conntrack table"
     type: file
     source: validation/validate-conntrack-limit-metric-recorded.sh
-    hint: "The metric ends in conntrack_entries_limit."
+    points: 1
   - name: retransmission-query-works
-    description: "The saved query is a retransmission ratio that Prometheus accepts"
+    description: "The saved query divides the rate of retransmitted TCP segments by the rate of sent TCP segments over 5 minutes and returns a series"
     type: file
     source: validation/validate-retransmission-query-works.sh
-    hint: "Divide rate of Tcp_RetransSegs by rate of Tcp_OutSegs."
+    points: 1
   - name: targets-up-recorded
-    description: "The report holds the live number of targets that are up"
+    description: "The report holds the number of Prometheus targets that are up now"
     type: file
     source: validation/validate-targets-up-recorded.sh
-    hint: "Query count(up == 1) and copy the number."
-teardown:
-  keepCluster: false
+    points: 1
+tabs:
+- name: prometheus
+  title: Prometheus
+  type: browser
+  portForward: prometheus
+  path: /

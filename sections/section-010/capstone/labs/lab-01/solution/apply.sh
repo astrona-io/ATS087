@@ -1,35 +1,27 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
 set -euo pipefail
-prom_url=http://prometheus.monitoring.svc.cluster.local:9090
-cat > /tmp/ats087-capstone-rules.yaml <<'RULES'
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: prometheus-rules
-  namespace: monitoring
-data:
-  starfleet.yml: |
-    groups:
-    - name: starfleet-baseline
-      rules:
-      - record: job:up:count
-        expr: count by (job) (up)
-    - name: network-baseline
-      rules:
-      - record: pod:network_receive_bytes:rate1m
-        expr: sum by (pod) (rate(container_network_receive_bytes_total{namespace="starfleet"}[1m]))
-RULES
-kubectl apply -f /tmp/ats087-capstone-rules.yaml
-rm -f /tmp/ats087-capstone-rules.yaml
-pod=""
-for attempt in $(seq 1 24); do
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-087-lab-010-cap}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$solution_directory/configmap-prometheus-rules.yaml"
+# The kubelet updates the mounted ConfigMap after a short delay; reload until the rule is loaded.
+for attempt in $(seq 1 18); do
   sleep 10
-  kubectl -n starfleet exec shuttle -- curl -s -X POST "$prom_url/-/reload" || true
-  pod="$(kubectl -n starfleet exec shuttle -- curl -s -G "$prom_url/api/v1/query" --data-urlencode 'query=topk(1, pod:network_receive_bytes:rate1m)' | sed -n 's/.*"pod":"\([^"]*\)".*/\1/p')"
-  [ -n "$pod" ] && break
+  kubectl -n starfleet-087-010-cap exec shuttle -- curl -s -X POST http://prometheus.monitoring-087-010-cap.svc.cluster.local:9090/-/reload || true
+  if kubectl -n starfleet-087-010-cap exec shuttle -- curl -s http://prometheus.monitoring-087-010-cap.svc.cluster.local:9090/api/v1/rules | grep -q '"pod:network_receive_bytes:rate1m"'; then
+    break
+  fi
 done
-kubectl -n starfleet create configmap network-baseline \
+pod=""
+for attempt in $(seq 1 12); do
+  pod="$(kubectl -n starfleet-087-010-cap exec shuttle -- curl -s -G http://prometheus.monitoring-087-010-cap.svc.cluster.local:9090/api/v1/query --data-urlencode 'query=topk(1, pod:network_receive_bytes:rate1m)' | sed -n 's/.*"pod":"\([^"]*\)".*/\1/p')"
+  [ -n "$pod" ] && break
+  sleep 10
+done
+kubectl -n starfleet-087-010-cap create configmap network-baseline \
   --from-literal=busiest-receiver-pod="$pod" \
   --from-literal=node-drop-query='rate(node_network_receive_drop_total[5m])' \
   --dry-run=client -o yaml | kubectl apply -f -

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-rules
+  namespace: monitoring-087-010-02-01
+data:
+  starfleet.yml: |
+    groups:
+    - name: starfleet-baseline
+      rules:
+      - record: job:up:count
+        expr: count by (job) (up)
+    - name: dns-health
+      rules:
+      - alert: DnsNxdomainResponses
+        expr: sum(rate(coredns_dns_responses_total{rcode="NXDOMAIN"}[1m])) > 0
+        for: 1m

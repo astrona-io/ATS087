@@ -19,6 +19,8 @@ export KUBECONFIG="$(astrona kubeconfig ats-087-playground-010-02)"
 | `starfleet` | Deployment `fetcher` | A client that downloads the file every few seconds and queries a name that does not exist |
 | `starfleet` | Pod `shuttle` | A client pod with `curl`, for sending queries to Prometheus |
 
+The **Prometheus** browser tab opens the web interface of the Prometheus server, forwarded from the Service `prometheus` in `monitoring`. Use its query page to run PromQL and see the result as a table or a graph, and its **Status** pages to see the targets, rules and alerts. The same queries also work from `shuttle` with `curl`, which shows the raw JSON answer of the HTTP API.
+
 ## Practice tasks
 
 - Query `sum by (rcode) (rate(coredns_dns_responses_total[2m]))` and find the response codes in use.

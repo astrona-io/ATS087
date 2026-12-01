@@ -1,44 +1,64 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Alert On DNS Failures With A Prometheus Rule (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-087-lab-010-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
     image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+  portForwards:
+  - name: prometheus
+    resource: svc/prometheus
+    namespace: monitoring-087-010-02-01
+    hostPort: 29090
+    targetPort: 9090
+    scheme: http
+    description: Prometheus web interface for queries, rules and alerts
 bootstrap:
   init:
-  - name: create-example-workloads
-    description: "Single-node kind cluster with Prometheus and node-exporter in `monitoring`, and the example workloads in `starfleet`: the `files` web server, the `fetcher` client that downloads a 2 MiB file and queries a name that does not exist, and the `shuttle` pod with curl."
+  - name: seed-lab
+    description: "Prometheus and node-exporter in monitoring-087-010-02-01, rules in the ConfigMap prometheus-rules; the files web server, the fetcher client that asks for a name that does not exist, and the shuttle pod in starfleet-087-010-02-01."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: alert-rule-loaded
-    description: "Prometheus has loaded the alert rule DnsNxdomainResponses and the rule is healthy"
+    description: "Prometheus has loaded the healthy alert DnsNxdomainResponses in the group dns-health and still has the group starfleet-baseline"
     type: file
     source: validation/validate-alert-rule-loaded.sh
-    hint: "Apply the ConfigMap prometheus-rules, wait for the volume to update, then call the reload endpoint of Prometheus."
+    points: 1
   - name: alert-uses-nxdomain-metric
-    description: "The rule expression uses the CoreDNS response metric filtered on NXDOMAIN"
+    description: "The alert expression is the summed 1 minute rate of coredns_dns_responses_total with rcode NXDOMAIN, compared with 0"
     type: file
     source: validation/validate-alert-uses-nxdomain-metric.sh
-    hint: "Use coredns_dns_responses_total with the label rcode set to NXDOMAIN."
+    points: 1
   - name: alert-is-active
-    description: "The alert is pending or firing for the NXDOMAIN answers of the cluster"
+    description: "The alert waits 1 minute and is pending or firing for the NXDOMAIN answers of the cluster"
     type: file
     source: validation/validate-alert-is-active.sh
-    hint: "Use for: 1m and rate() over the response counter. The fetcher pod keeps asking for a name that does not exist."
-teardown:
-  keepCluster: false
+    points: 1
+tabs:
+- name: prometheus
+  title: Prometheus
+  type: browser
+  portForward: prometheus
+  path: /

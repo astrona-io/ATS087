@@ -1,0 +1,44 @@
+{
+  "context": "kind-astro-ats-087-lab-010-02-01",
+  "cluster": "astro-ats-087-lab-010-02-01",
+  "namespace": "starfleet-087-010-02-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "prometheus",
+      "namespace": "monitoring-087-010-02-01",
+      "expected": {
+        "metadata": {
+          "name": "prometheus",
+          "namespace": "monitoring-087-010-02-01"
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "deployment",
+      "name": "fetcher",
+      "namespace": "starfleet-087-010-02-01",
+      "expected": {
+        "metadata": {
+          "name": "fetcher",
+          "namespace": "starfleet-087-010-02-01"
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-087-010-02-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-087-010-02-01"
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}
